@@ -26,9 +26,19 @@ Norton, телеметрии и OpenCV.
 
 | | Gaming Intelligence | Display Control Lite |
 |---|---|---|
-| Дистрибутив | 1,19 ГБ | ~9 МБ, один exe |
+| Дистрибутив | 1,19 ГБ | ~6 МБ |
 | ОЗУ в покое | >100 МБ | ~15 МБ (private) |
 | Зависимости | .NET Framework, VC++ x86, 30+ DLL | нет |
+
+## Установка
+
+Скачайте `DisplayControlLite-<версия>-setup.exe` со страницы
+[Releases](https://github.com/RainbowGravity/display-control-lite/releases) и запустите его.
+Права администратора не нужны: программа ставится в `%LOCALAPPDATA%\Programs\Display Control Lite`
+и добавляет ярлык в меню «Пуск». При установке можно включить автозапуск вместе с Windows (в трее).
+
+Удаляется через «Параметры → Приложения». Удаление убирает автозапуск и ярлыки, а настройки в
+`%APPDATA%\DisplayControlLite` оставляет: при повторной установке они подхватятся.
 
 ## Структура
 
@@ -38,7 +48,8 @@ crates/monctl    CLI: monctl info | get | set | dump | raw | led | commands
 app/             GUI (Slint, Fluent), трей, автозапуск, горячие клавиши, клавиша G, уведомления
 locales/         переводы (JSON)
 docs/            описание протокола OSD и подсветки
-tools/           генератор таблицы команд, проверка переводов
+installer/       скрипт установщика Inno Setup
+tools/           генератор таблицы команд, проверка переводов, сборка установщика
 ```
 
 ## Сборка
@@ -48,6 +59,16 @@ cargo build --release
 ```
 
 Результат: `target\release\DisplayControlLite.exe` и `target\release\monctl.exe`.
+
+Установщик собирается [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+(`winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\tools\build_installer.ps1
+```
+
+Он собирает release-версию и кладёт `target\installer\DisplayControlLite-<версия>-setup.exe`;
+версия берётся из `Cargo.toml`.
 
 > Перед запуском закройте GI полностью, включая его фоновые процессы. Если обе программы
 > работают одновременно, они перехватывают ответы монитора друг у друга. Тогда GI
@@ -159,3 +180,8 @@ Windows с высоким приоритетом и сценарием «нап�
 Раньше программа называлась Monitor Control. При первом запуске под новым именем она
 сама переносит папку настроек из `%APPDATA%\MonitorControl`, запись автозапуска и ярлык
 в меню «Пуск».
+
+## Лицензия
+
+MIT, см. [LICENSE](LICENSE). Интерфейс сделан на [Slint](https://slint.dev) по его
+Royalty-free License.
