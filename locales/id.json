@@ -282,5 +282,9 @@
  "led.effect.22": "Siklus warna",
  "led.effect.23": "Gelombang warna",
  "led.effect.24": "Lampu berjalan",
- "led.effect.26": "Pelangi"
+ "led.effect.26": "Pelangi",
+ "pp.status.in": "Penyegaran panel dalam ≈{time}",
+ "pp.status.due": "Saatnya penyegaran panel",
+ "time.hm": "{h} j {m} mnt",
+ "time.m": "{m} mnt"
 }

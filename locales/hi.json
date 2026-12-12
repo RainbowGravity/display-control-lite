@@ -282,5 +282,9 @@
  "led.effect.22": "रंग चक्र",
  "led.effect.23": "रंग लहर",
  "led.effect.24": "चलती रोशनी",
- "led.effect.26": "इंद्रधनुष"
+ "led.effect.26": "इंद्रधनुष",
+ "pp.status.in": "पैनल रीफ़्रेश ≈{time} में",
+ "pp.status.due": "पैनल रीफ़्रेश का समय हो गया",
+ "time.hm": "{h} घं {m} मि",
+ "time.m": "{m} मि"
 }

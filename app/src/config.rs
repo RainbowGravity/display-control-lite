@@ -19,6 +19,8 @@ pub struct Config {
     pub hotkeys: BTreeMap<String, crate::hotkeys::Hotkey>,
     /// RGB lighting colours (the LED controller can't report them back).
     pub led: LedConfig,
+    /// Monitor-on time counted since the last panel refresh (an estimate of the monitor's own counter).
+    pub panel_use_secs: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -45,6 +47,7 @@ impl Default for Config {
             gkey: "action.show".into(),
             hotkeys: BTreeMap::new(),
             led: LedConfig::default(),
+            panel_use_secs: 0,
         }
     }
 }

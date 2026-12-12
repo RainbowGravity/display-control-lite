@@ -282,5 +282,9 @@
  "led.effect.22": "カラー サイクル",
  "led.effect.23": "カラー ウェーブ",
  "led.effect.24": "流れる光",
- "led.effect.26": "レインボー"
+ "led.effect.26": "レインボー",
+ "pp.status.in": "パネル リフレッシュまで約 {time}",
+ "pp.status.due": "パネル リフレッシュの時間です",
+ "time.hm": "{h} 時間 {m} 分",
+ "time.m": "{m} 分"
 }

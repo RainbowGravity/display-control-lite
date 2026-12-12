@@ -282,5 +282,9 @@
  "led.effect.22": "วนสี",
  "led.effect.23": "คลื่นสี",
  "led.effect.24": "ไฟวิ่ง",
- "led.effect.26": "สายรุ้ง"
+ "led.effect.26": "สายรุ้ง",
+ "pp.status.in": "รีเฟรชพาเนลในอีก ≈{time}",
+ "pp.status.due": "ถึงเวลารีเฟรชพาเนลแล้ว",
+ "time.hm": "{h} ชม. {m} นาที",
+ "time.m": "{m} นาที"
 }

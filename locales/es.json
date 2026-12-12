@@ -282,5 +282,9 @@
  "led.effect.22": "Ciclo de colores",
  "led.effect.23": "Ola de color",
  "led.effect.24": "Luces secuenciales",
- "led.effect.26": "Arcoíris"
+ "led.effect.26": "Arcoíris",
+ "pp.status.in": "Refresco del panel en ≈{time}",
+ "pp.status.due": "Toca refrescar el panel",
+ "time.hm": "{h} h {m} min",
+ "time.m": "{m} min"
 }

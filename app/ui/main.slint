@@ -24,6 +24,33 @@ export struct SettingItem {
     colors: [color],
 }
 
+// value shown under the monitor picture
+export struct Chip {
+    icon: string,
+    text: string,
+}
+
+export struct ChipRow {
+    chips: [Chip],
+}
+
+// what the monitor draws on its own screen; corners: 0 top left, 1 top right, 2 bottom left, 3 bottom right
+export struct OsdPreview {
+    fps: bool,
+    fps-corner: int,
+    fps-text: string,
+    timer: bool,
+    timer-corner: int,
+    timer-text: string,
+    info: bool,
+    info-text: string,
+    cross: bool,
+    // crosshair as SVG path data in a 24x24 box: lines and filled dots
+    cross-stroke: string,
+    cross-fill: string,
+    cross-color: color,
+}
+
 global Theme {
     in-out property <bool> dark: true;
     out property <length> radius: 8px;
@@ -44,6 +71,56 @@ component Icon inherits Text {
     font-size: 16px;
     vertical-alignment: center;
     horizontal-alignment: center;
+}
+
+// the monitor's on-screen counter: dark blue plate, thin frame, light digits
+component OsdPlate inherits Rectangle {
+    in property <string> text;
+    in property <length> size: 16px;
+    width: self.preferred-width;
+    height: self.preferred-height;
+    background: #1b2540;
+    border-width: 1px;
+    border-color: #55617a;
+    HorizontalLayout {
+        padding-left: 7px;
+        padding-right: 7px;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        Text {
+            text: root.text;
+            color: #eef1f6;
+            font-size: root.size;
+            font-family: "Consolas";
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component ChipView inherits Rectangle {
+    in property <Chip> chip;
+    border-radius: 4px;
+    background: Theme.card;
+    border-width: 1px;
+    border-color: Theme.dark ? #ffffff12 : #0000000f;
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 7px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        spacing: 4px;
+        Icon {
+            text: root.chip.icon;
+            font-size: 12px;
+            color: Theme.text-secondary;
+        }
+        Text {
+            text: root.chip.text;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
 }
 
 // WinUI ComboBox: the drop-down list opens so that the selected item lies over the field
@@ -551,6 +628,9 @@ export component MainWindow inherits Window {
     // desktop wallpaper shown on the monitor picture's screen (solid colour when there is none)
     in property <image> wallpaper;
     in property <color> wallpaper-color: #000;
+    in property <OsdPreview> osd;
+    in property <[ChipRow]> chip-rows;
+    in property <string> panel-text;
     in property <string> status-text;
     in property <string> confirm-text;
     in-out property <bool> busy;
@@ -633,12 +713,70 @@ export component MainWindow inherits Window {
                             height: parent.height * 0.92085;
                             background: root.wallpaper-color;
                             clip: true;
-                            Image {
+                            scr := Image {
                                 width: 100%;
                                 height: 100%;
                                 source: root.wallpaper;
                                 image-fit: cover;
                                 image-rendering: smooth;
+                            }
+                            // refresh rate sits in the first slot of its corner, the timer always in
+                            // the second (as on the monitor), so the timer doesn't move when the
+                            // refresh rate is switched off
+                            fps := OsdPlate {
+                                visible: root.osd.fps;
+                                text: root.osd.fps-text;
+                                x: root.osd.fps-corner == 0 || root.osd.fps-corner == 2 ? 6px : scr.width - self.width - 6px;
+                                y: root.osd.fps-corner < 2 ? 6px : scr.height - 6px - timer.height - 5px - self.height;
+                            }
+                            timer := OsdPlate {
+                                visible: root.osd.timer;
+                                text: root.osd.timer-text;
+                                size: 18px;
+                                x: root.osd.timer-corner == 0 || root.osd.timer-corner == 2 ? 6px : scr.width - self.width - 6px;
+                                y: root.osd.timer-corner < 2 ? 6px + fps.height + 5px : scr.height - 6px - self.height;
+                            }
+                            OsdPlate {
+                                visible: root.osd.info && root.osd.info-text != "";
+                                text: root.osd.info-text;
+                                size: 13px;
+                                x: scr.width - self.width - 6px;
+                                y: (scr.height - self.height) / 2;
+                            }
+                            if root.osd.cross: Rectangle {
+                                width: 44px;
+                                height: 44px;
+                                x: (scr.width - self.width) / 2;
+                                y: (scr.height - self.height) / 2;
+                                // dark rim first, so the mark reads on any wallpaper
+                                if root.osd.cross-stroke != "": Path {
+                                    width: 100%;
+                                    height: 100%;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    commands: root.osd.cross-stroke;
+                                    stroke: #0000008c;
+                                    stroke-width: 4.2px;
+                                }
+                                if root.osd.cross-fill != "": Path {
+                                    width: 100%;
+                                    height: 100%;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    commands: root.osd.cross-fill;
+                                    fill: root.osd.cross-color;
+                                    stroke: #0000008c;
+                                    stroke-width: 0.8px;
+                                }
+                                if root.osd.cross-stroke != "": Path {
+                                    width: 100%;
+                                    height: 100%;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    commands: root.osd.cross-stroke;
+                                    stroke: root.osd.cross-color;
+                                    stroke-width: 2px;
+                                }
                             }
                         }
                         Image {
@@ -648,6 +786,33 @@ export component MainWindow inherits Window {
                             source: @image-url("../assets/monitor.svg");
                             image-fit: fill;
                             image-rendering: smooth;
+                        }
+                    }
+                }
+                // current values under the picture (zero levels are left out)
+                if root.connected && root.height >= 640px: VerticalLayout {
+                    spacing: 4px;
+                    padding-right: 12px;
+                    for row in root.chip-rows: HorizontalLayout {
+                        alignment: center;
+                        spacing: 4px;
+                        for c in row.chips: ChipView { chip: c; }
+                    }
+                    if root.panel-text != "": HorizontalLayout {
+                        alignment: center;
+                        spacing: 6px;
+                        padding-top: 2px;
+                        Icon {
+                            text: "\u{EA18}";
+                            font-size: 12px;
+                            color: Theme.text-secondary;
+                        }
+                        Text {
+                            text: root.panel-text;
+                            font-size: 12px;
+                            color: Theme.text-secondary;
+                            vertical-alignment: center;
+                            overflow: elide;
                         }
                     }
                 }

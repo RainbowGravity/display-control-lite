@@ -282,5 +282,9 @@
  "led.effect.22": "Colour cycle",
  "led.effect.23": "Colour wave",
  "led.effect.24": "Running lights",
- "led.effect.26": "Rainbow"
+ "led.effect.26": "Rainbow",
+ "pp.status.in": "Panel refresh in ≈{time}",
+ "pp.status.due": "Panel refresh is due",
+ "time.hm": "{h} h {m} min",
+ "time.m": "{m} min"
 }

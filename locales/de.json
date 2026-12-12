@@ -282,5 +282,9 @@
  "led.effect.22": "Farbwechsel",
  "led.effect.23": "Farbwelle",
  "led.effect.24": "Lauflicht",
- "led.effect.26": "Regenbogen"
+ "led.effect.26": "Regenbogen",
+ "pp.status.in": "Panel-Auffrischung in ≈{time}",
+ "pp.status.due": "Panel-Auffrischung fällig",
+ "time.hm": "{h} Std. {m} Min.",
+ "time.m": "{m} Min."
 }

@@ -282,5 +282,9 @@
  "led.effect.22": "Renk döngüsü",
  "led.effect.23": "Renk dalgası",
  "led.effect.24": "Kayan ışıklar",
- "led.effect.26": "Gökkuşağı"
+ "led.effect.26": "Gökkuşağı",
+ "pp.status.in": "Panel yenileme ≈{time} sonra",
+ "pp.status.due": "Panel yenileme zamanı geldi",
+ "time.hm": "{h} sa {m} dk",
+ "time.m": "{m} dk"
 }

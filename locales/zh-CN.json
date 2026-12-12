@@ -282,5 +282,9 @@
  "led.effect.22": "色彩循环",
  "led.effect.23": "色彩波浪",
  "led.effect.24": "跑马灯",
- "led.effect.26": "彩虹"
+ "led.effect.26": "彩虹",
+ "pp.status.in": "约 {time} 后进行面板刷新",
+ "pp.status.due": "该进行面板刷新了",
+ "time.hm": "{h} 小时 {m} 分钟",
+ "time.m": "{m} 分钟"
 }

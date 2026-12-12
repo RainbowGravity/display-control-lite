@@ -282,5 +282,9 @@
  "led.effect.22": "Ciclo di colori",
  "led.effect.23": "Onda di colore",
  "led.effect.24": "Luci in sequenza",
- "led.effect.26": "Arcobaleno"
+ "led.effect.26": "Arcobaleno",
+ "pp.status.in": "Rigenerazione tra ≈{time}",
+ "pp.status.due": "È ora di rigenerare il pannello",
+ "time.hm": "{h} h {m} min",
+ "time.m": "{m} min"
 }

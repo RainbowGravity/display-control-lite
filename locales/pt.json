@@ -282,5 +282,9 @@
  "led.effect.22": "Ciclo de cores",
  "led.effect.23": "Onda de cores",
  "led.effect.24": "Luzes sequenciais",
- "led.effect.26": "Arco-íris"
+ "led.effect.26": "Arco-íris",
+ "pp.status.in": "Restauração do painel em ≈{time}",
+ "pp.status.due": "Está na hora de restaurar o painel",
+ "time.hm": "{h} h {m} min",
+ "time.m": "{m} min"
 }

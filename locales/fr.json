@@ -282,5 +282,9 @@
  "led.effect.22": "Cycle de couleurs",
  "led.effect.23": "Vague de couleurs",
  "led.effect.24": "Chenillard",
- "led.effect.26": "Arc-en-ciel"
+ "led.effect.26": "Arc-en-ciel",
+ "pp.status.in": "Rafraîchissement dans ≈{time}",
+ "pp.status.due": "Rafraîchissement de la dalle conseillé",
+ "time.hm": "{h} h {m} min",
+ "time.m": "{m} min"
 }

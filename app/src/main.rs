@@ -4,6 +4,7 @@ mod actions;
 mod config;
 mod hotkeys;
 mod i18n;
+mod preview;
 mod schema;
 mod shell;
 mod toast;
@@ -89,6 +90,10 @@ struct State {
     led_selected: Option<usize>,
     /// Stores the LED state in the controller's flash once edits settle.
     led_save_timer: slint::Timer,
+    /// Luminance (0..1) of the middle of the wallpaper: the automatic crosshair colour follows it.
+    wall_luma: f32,
+    /// When the monitor went away (to tell a power-off from a short USB hiccup).
+    off_since: Option<std::time::Instant>,
 }
 
 impl State {
@@ -434,6 +439,7 @@ fn refresh(ui: &MainWindow, st: &State) {
             ui.set_monitor_detail(st.t("app.no_monitor.desc"));
         }
     }
+    refresh_preview(ui, st);
     ui.set_dark(win::resolve_dark(st.cfg.theme));
     ui.set_confirm_text(st.t("app.confirm"));
     ui.set_capturing(st.recording.is_some());
@@ -448,6 +454,21 @@ fn header_detail(st: &State, id: &Identity) -> String {
         parts.push("HDR".into());
     }
     parts.join(" · ")
+}
+
+/// Monitor-screen overlays, the values under the picture and the panel-refresh estimate.
+fn refresh_preview(ui: &MainWindow, st: &State) {
+    ui.set_osd(preview::osd(st));
+    ui.set_chip_rows(preview::chips(st));
+    ui.set_panel_text(preview::panel_text(st));
+}
+
+/// A panel refresh just ran (or was started): the monitor's counter starts over.
+fn panel_refreshed(s: &mut State) {
+    if s.cfg.panel_use_secs != 0 {
+        s.cfg.panel_use_secs = 0;
+        s.cfg.save();
+    }
 }
 
 /// Update only values of the visible list (keeps ComboBox popups and slider drags stable).
@@ -537,6 +558,8 @@ fn main() -> Result<(), slint::PlatformError> {
         simulate: false,
         led_selected: None,
         led_save_timer: slint::Timer::default(),
+        wall_luma: 0.0,
+        off_since: None,
     }));
     {
         let icon = config::data_dir().join("icon.png");
@@ -552,6 +575,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let check_wallpaper = {
         let weak = ui.as_weak();
         let last: std::cell::RefCell<Option<wallpaper::Source>> = Default::default();
+        let wall_st = st.clone();
         std::rc::Rc::new(move |force: bool| {
             let Some(ui) = weak.upgrade() else { return };
             if !force && !ui.window().is_visible() {
@@ -566,14 +590,23 @@ fn main() -> Result<(), slint::PlatformError> {
                 wallpaper::Source::Color(r, g, b) => {
                     ui.set_wallpaper(slint::Image::default());
                     ui.set_wallpaper_color(slint::Color::from_rgb_u8(r, g, b));
+                    let mut s = wall_st.borrow_mut();
+                    s.wall_luma = preview::luma(r, g, b);
+                    refresh_preview(&ui, &s);
                 }
                 wallpaper::Source::File(path, _) => {
                     let weak = ui.as_weak();
                     std::thread::spawn(move || match wallpaper::load(&path) {
                         Ok(buf) => {
+                            let luma = preview::centre_luma(&buf);
                             let _ = slint::invoke_from_event_loop(move || {
                                 if let Some(ui) = weak.upgrade() {
                                     ui.set_wallpaper(slint::Image::from_rgba8(buf));
+                                    if let Some(st) = STATE.with(|s| s.borrow().clone()) {
+                                        let mut s = st.borrow_mut();
+                                        s.wall_luma = luma;
+                                        refresh_preview(&ui, &s);
+                                    }
                                 }
                             });
                         }
@@ -592,6 +625,25 @@ fn main() -> Result<(), slint::PlatformError> {
     {
         let check = check_wallpaper.clone();
         wallpaper_timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(5), move || check(false));
+    }
+    // the monitor counts its on-time towards the next panel refresh; count along while it's connected
+    let panel_tick = slint::Timer::default();
+    {
+        let weak = ui.as_weak();
+        let st = st.clone();
+        let last = std::cell::Cell::new(std::time::Instant::now());
+        panel_tick.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(60), move || {
+            let gap = last.replace(std::time::Instant::now()).elapsed();
+            let Some(ui) = weak.upgrade() else { return };
+            let mut s = st.borrow_mut();
+            if s.identity.is_none() || s.simulate || !s.supported.contains(&Cmd::ProtectNotice) {
+                return;
+            }
+            // after sleep the timer fires late: that gap wasn't monitor time
+            s.cfg.panel_use_secs += gap.as_secs().min(60);
+            s.cfg.save();
+            refresh_preview(&ui, &s);
+        });
     }
     {
         let weak = ui.as_weak();
@@ -757,6 +809,10 @@ fn main() -> Result<(), slint::PlatformError> {
                     s.pending.insert(cmd, n);
                     s.pending.insert(wcmd, n);
                     let _ = s.tx.send(Request::Set { cmd: wcmd, value: wval, seq: n, verify });
+                    if cmd == Cmd::PanelProtect {
+                        panel_refreshed(&mut s);
+                        refresh_preview(&ui, &s);
+                    }
                     refresh_values(&ui, &s);
                 }
                 _ => {}
@@ -935,6 +991,10 @@ fn answer_panel_prompt(ui: &MainWindow, arg: &str) {
         ui.set_status_text(format!("[simulation] {ev:?} → {answer:?}").into());
     } else {
         let _ = s.tx.send(Request::AnswerPanelProtect(answer));
+        if answer == PanelProtectAnswer::Execute && !ev.is_long() {
+            panel_refreshed(&mut s);
+            refresh_preview(ui, &s);
+        }
     }
 }
 
@@ -953,6 +1013,12 @@ fn on_event(ui: &MainWindow, ev: Event) {
         Event::Connected(id, supported) => {
             s.identity = Some(id);
             s.supported = supported;
+            // a monitor that was off for longer than a refresh cycle (~6 min) after it asked
+            // for one has run it while in standby
+            let was_off = s.off_since.take().is_some_and(|t| t.elapsed() >= std::time::Duration::from_secs(6 * 60));
+            if was_off && s.cfg.panel_use_secs >= 4 * 3600 {
+                panel_refreshed(&mut s);
+            }
             // panel-protect prompts: OLED models (they answer ProtectNotice)
             let _ = s.tx.send(Request::WatchPanelProtect(s.supported.contains(&Cmd::ProtectNotice)));
             if !s.is_app_page() && !s.visible(&s.pages[s.page]) {
@@ -962,6 +1028,9 @@ fn on_event(ui: &MainWindow, ev: Event) {
             refresh(ui, &s);
         }
         Event::Disconnected => {
+            if s.identity.is_some() {
+                s.off_since = Some(std::time::Instant::now());
+            }
             s.identity = None;
             s.supported.clear();
             if !s.simulate {
@@ -989,13 +1058,24 @@ fn on_event(ui: &MainWindow, ev: Event) {
             if let Some(id) = &s.identity {
                 ui.set_monitor_detail(header_detail(&s, id).into());
             }
+            refresh_preview(ui, &s);
             refresh_values(ui, &s);
         }
         Event::PanelProtect(code) => {
             if s.simulate {
                 return;
             }
-            match PanelProtectEvent::from_code(code) {
+            let ev = PanelProtectEvent::from_code(code);
+            // the monitor asks for the short refresh: its counter has run out
+            if matches!(ev, Some(PanelProtectEvent::ShortTime | PanelProtectEvent::ForcedShortTime | PanelProtectEvent::ShortTimeWithLater)) {
+                let due = preview::panel_interval_secs(&s);
+                if s.cfg.panel_use_secs < due {
+                    s.cfg.panel_use_secs = due;
+                    s.cfg.save();
+                    refresh_preview(ui, &s);
+                }
+            }
+            match ev {
                 Some(ev) if s.panel_prompt != Some(ev) => show_panel_prompt(ui, &mut s, ev),
                 Some(_) => {}
                 None => clear_panel_prompt(&mut s),

@@ -282,5 +282,9 @@
  "led.effect.22": "컬러 순환",
  "led.effect.23": "컬러 웨이브",
  "led.effect.24": "흐르는 빛",
- "led.effect.26": "무지개"
+ "led.effect.26": "무지개",
+ "pp.status.in": "패널 리프레시까지 약 {time}",
+ "pp.status.due": "패널 리프레시가 필요합니다",
+ "time.hm": "{h}시간 {m}분",
+ "time.m": "{m}분"
 }
