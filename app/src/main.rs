@@ -458,6 +458,7 @@ fn header_detail(st: &State, id: &Identity) -> String {
 
 /// Monitor-screen overlays, the values under the picture and the panel-refresh estimate.
 fn refresh_preview(ui: &MainWindow, st: &State) {
+    ui.set_panel_target(preview::target(st, Cmd::ProtectNotice));
     ui.set_osd(preview::osd(st));
     ui.set_chip_rows(preview::chips(st));
     ui.set_panel_text(preview::panel_text(st));
@@ -692,6 +693,25 @@ fn main() -> Result<(), slint::PlatformError> {
                 s.apply_hotkeys();
             }
             refresh(&ui, &s);
+        });
+    }
+    {
+        // a value under the monitor picture: open its page and point at the setting
+        let st = st.clone();
+        let weak = ui.as_weak();
+        ui.on_go_to_setting(move |id| {
+            let ui = weak.unwrap();
+            let mut s = st.borrow_mut();
+            let page = (id / 1000) as usize;
+            if id < 0 || id >= APP_ID || page >= s.pages.len() || !s.visible(&s.pages[page]) {
+                return;
+            }
+            s.page = page;
+            if s.recording.take().is_some() {
+                s.apply_hotkeys();
+            }
+            refresh(&ui, &s);
+            ui.invoke_focus_setting(id);
         });
     }
     {

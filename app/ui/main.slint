@@ -28,6 +28,8 @@ export struct SettingItem {
 export struct Chip {
     icon: string,
     text: string,
+    // settings row that edits it (-1: none)
+    target: int,
 }
 
 export struct ChipRow {
@@ -100,8 +102,9 @@ component OsdPlate inherits Rectangle {
 
 component ChipView inherits Rectangle {
     in property <Chip> chip;
+    callback clicked();
     border-radius: 4px;
-    background: Theme.card;
+    background: ta.pressed ? Theme.nav-selected : ta.has-hover && root.chip.target >= 0 ? Theme.card-hover : Theme.card;
     border-width: 1px;
     border-color: Theme.dark ? #ffffff12 : #0000000f;
     HorizontalLayout {
@@ -120,6 +123,11 @@ component ChipView inherits Rectangle {
             font-size: 12px;
             vertical-alignment: center;
         }
+    }
+    ta := TouchArea {
+        enabled: root.chip.target >= 0;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
     }
 }
 
@@ -420,6 +428,8 @@ component NavButton inherits Rectangle {
 
 component Card inherits Rectangle {
     in property <SettingItem> item;
+    // briefly framed after a jump here from the values under the monitor picture
+    in property <bool> highlight;
     in property <string> confirm-text;
     property <bool> armed;
     callback changed(int, int);
@@ -434,8 +444,9 @@ component Card inherits Rectangle {
     height: max(item.description == "" ? 60px : 70px, inner.preferred-height);
     border-radius: Theme.radius;
     background: ta.has-hover && item.enabled ? Theme.card-hover : Theme.card;
-    border-width: 1px;
-    border-color: Theme.card-stroke;
+    border-width: root.highlight ? 2px : 1px;
+    border-color: root.highlight ? Theme.accent : Theme.card-stroke;
+    animate border-color { duration: 250ms; }
     opacity: item.enabled ? 1 : 0.45;
     ta := TouchArea { enabled: false; }
 
@@ -631,6 +642,25 @@ export component MainWindow inherits Window {
     in property <OsdPreview> osd;
     in property <[ChipRow]> chip-rows;
     in property <string> panel-text;
+    in property <int> panel-target: -1;
+    callback go-to-setting(int);
+    // setting to scroll to and frame (-1: none)
+    property <int> focus-id: -1;
+    property <bool> focus-pending;
+    public function focus-setting(id: int) {
+        root.focus-id = id;
+        root.focus-pending = true;
+        focus-clear.running = false;
+        focus-clear.running = true;
+    }
+    focus-clear := Timer {
+        interval: 1600ms;
+        running: false;
+        triggered => {
+            root.focus-id = -1;
+            self.running = false;
+        }
+    }
     in property <string> status-text;
     in property <string> confirm-text;
     in-out property <bool> busy;
@@ -700,20 +730,35 @@ export component MainWindow inherits Window {
                 // time left until the monitor asks for a panel refresh
                 if root.connected && root.height >= 640px && root.panel-text != "": HorizontalLayout {
                     alignment: center;
-                    spacing: 6px;
-                    padding-top: 10px;
+                    padding-top: 8px;
                     padding-right: 12px;
-                    Icon {
-                        text: "\u{EA18}";
-                        font-size: 12px;
-                        color: Theme.text-secondary;
-                    }
-                    Text {
-                        text: root.panel-text;
-                        font-size: 12px;
-                        color: Theme.text-secondary;
-                        vertical-alignment: center;
-                        overflow: elide;
+                    Rectangle {
+                        border-radius: 4px;
+                        background: pta.pressed ? Theme.nav-selected : pta.has-hover && root.panel-target >= 0 ? Theme.card-hover : transparent;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            padding-top: 2px;
+                            padding-bottom: 2px;
+                            Icon {
+                                text: "\u{EA18}";
+                                font-size: 12px;
+                                color: Theme.text-secondary;
+                            }
+                            Text {
+                                text: root.panel-text;
+                                font-size: 12px;
+                                color: Theme.text-secondary;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                        pta := TouchArea {
+                            enabled: root.panel-target >= 0;
+                            mouse-cursor: pointer;
+                            clicked => { root.go-to-setting(root.panel-target); }
+                        }
                     }
                 }
                 // product shot; hidden when the window is too short for it and the nav items
@@ -815,7 +860,10 @@ export component MainWindow inherits Window {
                     for row in root.chip-rows: HorizontalLayout {
                         alignment: center;
                         spacing: 4px;
-                        for c in row.chips: ChipView { chip: c; }
+                        for c in row.chips: ChipView {
+                            chip: c;
+                            clicked => { root.go-to-setting(c.target); }
+                        }
                     }
                 }
             }
@@ -875,7 +923,16 @@ export component MainWindow inherits Window {
                         padding-right: 12px;
                         padding-bottom: 24px;
                         spacing: 4px;
-                        for item in root.items: VerticalLayout {
+                        for item in root.items: row := VerticalLayout {
+                            // after a jump: once the page is laid out, scroll this row into view
+                            Timer {
+                                interval: 30ms;
+                                running: root.focus-pending && item.kind != 3 && item.id == root.focus-id;
+                                triggered => {
+                                    root.focus-pending = false;
+                                    sv.content-y = max(sv.visible-height - sv.content-height, min(0px, -(row.y - 48px)));
+                                }
+                            }
                             if item.kind == 3: Text {
                                 text: item.title;
                                 font-size: 14px;
@@ -885,6 +942,7 @@ export component MainWindow inherits Window {
                             }
                             if item.kind != 3: Card {
                                 item: item;
+                                highlight: item.id == root.focus-id;
                                 confirm-text: root.confirm-text;
                                 changed(id, v) => { root.setting-changed(id, v); }
                             }

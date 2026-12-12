@@ -4,6 +4,7 @@
 use mc_hid::Cmd;
 use slint::{Color, ModelRc, SharedString, VecModel};
 
+use crate::schema::Row;
 use crate::{Chip, ChipRow, OsdPreview, State};
 
 fn get(st: &State, c: Cmd) -> Option<u32> {
@@ -129,12 +130,29 @@ fn mode_key(v: u32) -> Option<&'static str> {
     })
 }
 
+/// Id of the settings row that edits `cmd` (page * 1000 + row, as in the settings list), or -1.
+pub fn target(st: &State, cmd: Cmd) -> i32 {
+    for (p, page) in st.pages.iter().enumerate() {
+        for (r, row) in page.rows.iter().enumerate() {
+            if let Row::Setting(s) = row {
+                if s.cmd == cmd && st.supported.contains(&s.probe) {
+                    return (p * 1000 + r) as i32;
+                }
+            }
+        }
+    }
+    -1
+}
+
 /// Values under the monitor picture, packed into rows that fit the pane.
+/// Each one opens the page where it is set.
 pub fn chips(st: &State) -> ModelRc<ChipRow> {
     let mut all: Vec<Chip> = Vec::new();
-    let mut push = |icon: &str, text: String| all.push(Chip { icon: icon.into(), text: text.into() });
+    let mut push = |icon: &str, text: String, cmd: Cmd| {
+        all.push(Chip { icon: icon.into(), text: text.into(), target: target(st, cmd) })
+    };
     if let Some(m) = get(st, Cmd::CurMode).and_then(mode_key) {
-        push("\u{E7FC}", st.i18n.t(m));
+        push("\u{E7FC}", st.i18n.t(m), Cmd::CurMode);
     }
     if get(st, Cmd::HDR) == Some(1) {
         let mode = match get(st, Cmd::DisplayHDR) {
@@ -143,12 +161,12 @@ pub fn chips(st: &State) -> ModelRc<ChipRow> {
             Some(2) => Some("EOTFBoost"),
             _ => None,
         };
-        push("\u{E9A9}", mode.map_or("HDR".to_string(), |k| format!("HDR · {}", st.i18n.t(k))));
+        push("\u{E9A9}", mode.map_or("HDR".to_string(), |k| format!("HDR · {}", st.i18n.t(k))), Cmd::DisplayHDR);
     }
     // levels are listed only when they are not zero
     for (cmd, icon) in [(Cmd::Brightness, "\u{E706}"), (Cmd::Contrast, "\u{E793}"), (Cmd::Sharpness, "\u{E8B3}")] {
         if let Some(v) = get(st, cmd).filter(|&v| v > 0) {
-            push(icon, v.to_string());
+            push(icon, v.to_string(), cmd);
         }
     }
 
