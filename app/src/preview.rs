@@ -155,7 +155,7 @@ pub fn target(st: &State, cmd: Cmd) -> i32 {
 pub fn chips(st: &State) -> ModelRc<ChipRow> {
     let mut all: Vec<Chip> = Vec::new();
     let mut push = |icon: &str, text: String, cmd: Cmd| {
-        all.push(Chip { icon: icon.into(), text: text.into(), target: target(st, cmd) })
+        all.push(Chip { icon: icon.into(), text: text.into(), target: target(st, cmd), led: 0 })
     };
     if let Some(m) = get(st, Cmd::CurMode).and_then(mode_key) {
         push("\u{E7FC}", st.i18n.t(m), Cmd::CurMode);
@@ -175,11 +175,12 @@ pub fn chips(st: &State) -> ModelRc<ChipRow> {
             push(icon, v.to_string(), cmd);
         }
     }
-    // lighting: always there as a way to its page, with the running effect or "off"
+    // lighting: always there as a way to its page; the LED drawing says on or off
     if let Some(on) = get(st, Cmd::RgbLighting) {
         let effect = st.cfg.led.effect;
-        let state = if on != 0 && effect != 0 { st.i18n.t(&format!("led.effect.{effect}")) } else { st.i18n.t("OFF") };
-        push("\u{E781}", format!("RGB · {state}"), Cmd::RgbLighting);
+        let lit = on != 0 && effect != 0;
+        let text = if lit { format!("RGB · {}", st.i18n.t(&format!("led.effect.{effect}"))) } else { "RGB".to_string() };
+        all.push(Chip { icon: "".into(), text: text.into(), target: target(st, Cmd::RgbLighting), led: if lit { 1 } else { 2 } });
     }
 
     // greedy wrap by an estimated width (12 px Segoe UI ≈ 6.5 px per character)
