@@ -151,7 +151,7 @@ pub fn pages() -> Vec<Page> {
                 row(
                     Cmd::CurMode,
                     "mode.picture",
-                    "\u{E7FC}",
+                    "landscape",
                     choice(&[
                         (5, "Vivid"),
                         (0, "User"),

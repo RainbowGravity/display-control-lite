@@ -50,7 +50,7 @@ pub const ACTIONS: &[ActionInfo] = &[
     a(Action::ShowWindow, "action.show", "\u{E7F4}", None),
     a(Action::BrightnessUp, "action.brightness_up", "\u{E706}", Some(Cmd::Brightness)),
     a(Action::BrightnessDown, "action.brightness_down", "\u{EC8A}", Some(Cmd::Brightness)),
-    a(Action::NextGameMode, "action.next_mode", "\u{E7FC}", Some(Cmd::CurMode)),
+    a(Action::NextGameMode, "action.next_mode", "landscape", Some(Cmd::CurMode)),
     a(Action::NextInput, "action.next_input", "\u{E8AB}", Some(Cmd::InputSource)),
     a(Action::InputHdmi1, "action.input_hdmi1", "\u{E7F4}", Some(Cmd::InputSource)),
     a(Action::InputHdmi2, "action.input_hdmi2", "\u{E7F4}", Some(Cmd::InputSource)),

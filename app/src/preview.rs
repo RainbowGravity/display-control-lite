@@ -158,7 +158,7 @@ pub fn chips(st: &State) -> ModelRc<ChipRow> {
         all.push(Chip { icon: icon.into(), text: text.into(), target: target(st, cmd), led: 0 })
     };
     if let Some(m) = get(st, Cmd::CurMode).and_then(mode_key) {
-        push("\u{E7FC}", st.i18n.t(m), Cmd::CurMode);
+        push("landscape", st.i18n.t(m), Cmd::CurMode);
     }
     if get(st, Cmd::HDR) == Some(1) {
         let mode = match get(st, Cmd::DisplayHDR) {

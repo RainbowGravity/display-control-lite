@@ -75,11 +75,39 @@ global Theme {
     out property <string> icon-font: "Segoe Fluent Icons";
 }
 
-component Icon inherits Text {
-    font-family: Theme.icon-font;
-    font-size: 16px;
-    vertical-alignment: center;
-    horizontal-alignment: center;
+// a glyph of the icon font, or one of our own drawings named by a word
+// ("landscape": the picture mode, a framed picture of a hill under the sun)
+component Icon {
+    in property <string> text;
+    in property <length> font-size: 16px;
+    in property <brush> color: Theme.text;
+    property <bool> drawn: root.text == "landscape";
+    preferred-width: root.drawn ? root.font-size : glyph.preferred-width;
+    preferred-height: glyph.preferred-height;
+    min-width: self.preferred-width;
+    min-height: self.preferred-height;
+    glyph := Text {
+        width: 100%;
+        height: 100%;
+        text: root.drawn ? "" : root.text;
+        font-family: Theme.icon-font;
+        font-size: root.font-size;
+        color: root.color;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+    if root.drawn: Path {
+        width: root.font-size;
+        height: root.font-size;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        // picture frame, the sun, a hill and a lower one behind it
+        commands: "M4.5 3.5 H19.5 A2.5 2.5 0 0 1 22 6 V18 A2.5 2.5 0 0 1 19.5 20.5 H4.5 A2.5 2.5 0 0 1 2 18 V6 A2.5 2.5 0 0 1 4.5 3.5 Z M18.6 8.5 A2 2 0 1 1 14.6 8.5 A2 2 0 1 1 18.6 8.5 Z M2 16 C5 10.5 9.5 10.5 14.5 20.5 M11.8 17 C14.5 13.6 18.5 13.4 22 16.5";
+        stroke: root.color;
+        stroke-width: root.font-size / 13;
+    }
 }
 
 // the monitor's on-screen counter: dark blue plate, thin frame, light digits
