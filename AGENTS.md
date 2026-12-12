@@ -122,10 +122,9 @@ condition, `preferred-width` and add an `if root.text == "...": Path { ... }` br
 ## Data and config
 
 All app data is in `%APPDATA%\DisplayControlLite\` (`config.json`, `features.json`, optional
-`locales\`). Extra/override locales are also read from `locales\` next to the exe. The app was
-previously named "Monitor Control": `shell::migrate_from_old_name()` moves
-`%APPDATA%\MonitorControl`, the old autostart value, Start-menu shortcut and AUMID registration
-on start; it is a no-op once those are gone. Keep it.
+`locales\`). Extra/override locales are also read from `locales\` next to the exe. The app must
+not read, move or delete anything belonging to other programs (e.g. folders, Run values or
+AUMIDs of other monitor utilities): unrelated apps may use similar names.
 
 ## Commits
 

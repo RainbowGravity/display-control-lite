@@ -173,10 +173,6 @@ thread (`app/src/worker.rs`).
   the list of supported settings in `%APPDATA%\DisplayControlLite\features.json` (per model
   and firmware).
 
-The app used to be called Monitor Control. On the first start under the new name it moves the
-settings folder from `%APPDATA%\MonitorControl`, the autostart entry and the Start menu
-shortcut by itself.
-
 ## License
 
 MIT, see [LICENSE](LICENSE). The UI is built with [Slint](https://slint.dev) under its
