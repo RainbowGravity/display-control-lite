@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1998 1175" width="1998" height="1175">
+<!-- Monitor front view without stand, traced from a product render. The screen (279,111)-(2217,1193)
+     is left open: the app draws the desktop wallpaper behind it. -->
+<defs>
+  <linearGradient id="rim" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#2b2b2b"/>
+  </linearGradient>
+  <linearGradient id="frame" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#0e0e0e"/><stop offset="1" stop-color="#090909"/>
+  </linearGradient>
+  <linearGradient id="chin" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#858585"/><stop offset="0.5" stop-color="#717171"/><stop offset="1" stop-color="#5d5d5d"/>
+  </linearGradient>
+  <clipPath id="bodyClip"><path d="M261 84H2235Q2247 84 2247 96V1249Q2247 1259 2237 1259H259Q249 1259 249 1249V96Q249 84 261 84Z"/></clipPath>
+</defs>
+<g transform="translate(-249 -84)">
+  <!-- body: outer rim with the screen cut out -->
+  <path d="M261 84H2235Q2247 84 2247 96V1249Q2247 1259 2237 1259H259Q249 1259 249 1249V96Q249 84 261 84ZM279 111H2217V1193H279Z" fill="url(#rim)" fill-rule="evenodd"/>
+  <g clip-path="url(#bodyClip)">
+    <!-- rim highlights: top edge, left edge, right edge -->
+    <rect x="249" y="84" width="1998" height="2" fill="#8a8a8a"/>
+    <rect x="249" y="86" width="1998" height="1" fill="#5c5c5c"/>
+    <rect x="249" y="84" width="3" height="1110" fill="#545454"/>
+    <rect x="2244" y="84" width="3" height="1110" fill="#434343"/>
+    <!-- black glass border around the panel -->
+    <path d="M257 90H2239V1193H257ZM279 111H2217V1193H279Z" fill="#000" fill-rule="evenodd"/>
+    <path d="M260 93H2235V1193H260ZM279 111H2217V1193H279Z" fill="url(#frame)" fill-rule="evenodd"/>
+    <rect x="260" y="93" width="1975" height="2" fill="#171717"/>
+    <!-- chin -->
+    <rect x="249" y="1193" width="1998" height="66" fill="#121213"/>
+    <rect x="249" y="1193" width="1998" height="6" fill="#050605"/>
+    <rect x="249" y="1199" width="1998" height="54" fill="url(#chin)"/>
+    <rect x="249" y="1200" width="1998" height="3" fill="#8d8d8d" opacity="0.8"/>
+    <rect x="249" y="1252" width="1998" height="1" fill="#4c4c4c"/>
+  </g>
+</g>
+</svg>

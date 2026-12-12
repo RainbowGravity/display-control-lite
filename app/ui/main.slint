@@ -1,0 +1,730 @@
+// WinUI 3–style shell: NavigationView on the left, settings cards on the right.
+import { Slider, ScrollView, Button, Palette } from "std-widgets.slint";
+
+export struct NavItem {
+    icon: string,
+    label: string,
+}
+
+// kind: 0 slider, 1 choice, 2 toggle, 3 section header, 4 read-only text, 5 button,
+//       6 shortcut (text = combination, value 1 = recording, maximum 1 = bound; changed: 1 record, 2 clear),
+//       7 LED strip (colors, value = selected LED or -1; changed: clicked LED), 8 palette (colors; changed: index)
+export struct SettingItem {
+    id: int,
+    kind: int,
+    icon: string,
+    title: string,
+    description: string,
+    value: int,
+    minimum: int,
+    maximum: int,
+    options: [string],
+    text: string,
+    enabled: bool,
+    colors: [color],
+}
+
+global Theme {
+    in-out property <bool> dark: true;
+    out property <length> radius: 8px;
+    out property <brush> card: Theme.dark ? #ffffff0d : #ffffffb3;
+    out property <brush> card-hover: Theme.dark ? #ffffff14 : #f9f9f980;
+    out property <brush> card-stroke: Theme.dark ? #0000001a : #0000000f;
+    out property <brush> window: Theme.dark ? #202020 : #f3f3f3;
+    out property <brush> nav-selected: Theme.dark ? #ffffff0f : #0000000a;
+    out property <brush> nav-hover: Theme.dark ? #ffffff0a : #00000006;
+    out property <brush> text: Palette.foreground;
+    out property <brush> text-secondary: Theme.dark ? #ffffffc8 : #000000a0;
+    out property <brush> accent: Palette.accent-background;
+    out property <string> icon-font: "Segoe Fluent Icons";
+}
+
+component Icon inherits Text {
+    font-family: Theme.icon-font;
+    font-size: 16px;
+    vertical-alignment: center;
+    horizontal-alignment: center;
+}
+
+// WinUI ComboBox: the drop-down list opens so that the selected item lies over the field
+// (the list is pushed back into the window near its edges), instead of below it.
+component Dropdown inherits Rectangle {
+    in property <[string]> model;
+    in property <bool> enabled: true;
+    in property <int> current-index;
+    callback selected(int);
+
+    // shown selection: follows current-index, but updates at once on a pick
+    property <int> idx: root.current-index;
+    changed current-index => { root.idx = root.current-index; }
+
+    property <length> item-h: 36px;
+    property <length> pad: 4px;
+    property <int> max-visible: 12;
+    property <int> rows: min(root.model.length, root.max-visible);
+    // first row shown when the list scrolls: keeps the selected row near the middle
+    property <int> top: max(0, min(root.idx - floor(root.rows / 2), root.model.length - root.rows));
+    property <bool> open;
+    // focus taken by a click: WinUI draws the focus ring only for keyboard focus
+    property <bool> mouse-focus;
+
+    height: 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.dark ? #ffffff12 : #0000000f;
+    background: !root.enabled ? (Theme.dark ? #ffffff0b : #f9f9f94d)
+        : ta.pressed ? (Theme.dark ? #ffffff08 : #f9f9f94d)
+        : ta.has-hover ? (Theme.dark ? #ffffff15 : #f9f9f980)
+        : (Theme.dark ? #ffffff0f : #ffffffb3);
+    accessible-role: combobox;
+    accessible-enabled: root.enabled;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    accessible-value: root.model[root.idx];
+    accessible-action-expand => { root.show(); }
+    forward-focus: fs;
+
+    function show() {
+        if root.enabled && root.model.length > 0 {
+            root.open = true;
+            popup.show();
+        }
+    }
+    function pick(i: int) {
+        if i >= 0 && i < root.model.length && i != root.idx {
+            root.idx = i;
+            root.selected(i);
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        changed has-focus => {
+            if !self.has-focus && !root.open { root.mouse-focus = false; }
+        }
+        key-pressed(e) => {
+            if e.text == Key.Return || e.text == " " {
+                root.show();
+                return accept;
+            }
+            if e.text == Key.UpArrow { root.pick(root.idx - 1); return accept; }
+            if e.text == Key.DownArrow { root.pick(root.idx + 1); return accept; }
+            reject
+        }
+        // inside the FocusScope, so that the first click both focuses and opens
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down { root.mouse-focus = true; }
+            }
+            clicked => {
+                fs.focus();
+                root.show();
+            }
+        }
+    }
+    if fs.has-focus && !root.open && !root.mouse-focus: Rectangle {
+        border-width: 2px;
+        border-radius: 5px;
+        border-color: Theme.text;
+        x: -2px;
+        y: -2px;
+        width: root.width + 4px;
+        height: root.height + 4px;
+    }
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 12px;
+        spacing: 8px;
+        Text {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: root.model[root.idx];
+            color: root.enabled ? Theme.text : (Theme.dark ? #ffffff5d : #0000005c);
+            font-size: 14px;
+            overflow: elide;
+        }
+        Icon {
+            text: "\u{E70D}";
+            font-size: 10px;
+            color: Theme.text-secondary;
+        }
+    }
+
+    popup := PopupWindow {
+        x: -root.pad;
+        y: (root.height - root.item-h) / 2 - root.pad - (root.idx - root.top) * root.item-h;
+        width: root.width + 2 * root.pad;
+        height: root.rows * root.item-h + 2 * root.pad;
+        close-policy: close-on-click-outside;
+        forward-focus: pfs;
+        pfs := FocusScope {
+            focus-changed-event => {
+                if !self.has-focus { root.open = false; }
+            }
+            key-pressed(e) => {
+                if e.text == Key.UpArrow { root.pick(root.idx - 1); return accept; }
+                if e.text == Key.DownArrow { root.pick(root.idx + 1); return accept; }
+                if e.text == Key.Return || e.text == Key.Escape || e.text == " " {
+                    root.open = false;
+                    popup.close();
+                    return accept;
+                }
+                reject
+            }
+            Rectangle {
+                border-radius: 8px;
+                background: Theme.dark ? #2c2c2c : #f9f9f9;
+                border-width: 1px;
+                border-color: Theme.dark ? #00000033 : #0000000f;
+                drop-shadow-blur: 16px;
+                drop-shadow-offset-y: 8px;
+                drop-shadow-color: #00000042;
+                clip: true;
+                list := Flickable {
+                    x: 0;
+                    y: root.pad;
+                    width: parent.width;
+                    height: root.rows * root.item-h;
+                    content-height: root.model.length * root.item-h;
+                    content-y: -root.top * root.item-h;
+                    interactive: root.model.length > root.rows;
+                    for value[i] in root.model: Rectangle {
+                        y: i * root.item-h;
+                        height: root.item-h;
+                        width: list.width;
+                        Rectangle {
+                            x: root.pad;
+                            y: 2px;
+                            width: parent.width - 2 * root.pad;
+                            height: parent.height - 4px;
+                            border-radius: 4px;
+                            background: it.pressed ? (Theme.dark ? #ffffff08 : #00000006)
+                                : it.has-hover || i == root.idx ? (Theme.dark ? #ffffff0f : #0000000a)
+                                : transparent;
+                            Rectangle {
+                                x: 0;
+                                width: 3px;
+                                height: i == root.idx ? (it.pressed ? 10px : 16px) : 0px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: 1.5px;
+                                background: Theme.accent;
+                            }
+                            Text {
+                                x: 12px;
+                                width: parent.width - 24px;
+                                vertical-alignment: center;
+                                text: value;
+                                font-size: 14px;
+                                color: Theme.text;
+                                overflow: elide;
+                            }
+                        }
+                        it := TouchArea {
+                            clicked => {
+                                root.pick(i);
+                                root.open = false;
+                                popup.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// WinUI ToggleSwitch that only displays `checked`: a click asks for the change and the switch
+// moves when the owner updates `checked` (after the monitor confirmed it).
+component ToggleSwitch inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled();
+    // focus taken by a click: no focus ring (WinUI shows it for keyboard focus only)
+    property <bool> mouse-focus;
+
+    width: 40px;
+    height: 20px;
+    border-radius: 10px;
+    accessible-role: switch;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.toggled(); }
+    forward-focus: fs;
+    background: !root.enabled ? (root.checked ? (Theme.dark ? #ffffff28 : #00000037) : transparent)
+        : root.checked ? (ta.pressed ? Theme.accent.darker(0.2) : ta.has-hover ? Theme.accent.darker(0.1) : Theme.accent)
+        : ta.pressed ? (Theme.dark ? #ffffff12 : #0000000f)
+        : ta.has-hover ? (Theme.dark ? #ffffff0b : #00000009)
+        : transparent;
+    border-width: root.checked && root.enabled ? 0px : 1px;
+    border-color: !root.enabled ? (Theme.dark ? #ffffff28 : #00000037) : (Theme.dark ? #ffffff9e : #00000072);
+    animate background { duration: 83ms; }
+
+    knob := Rectangle {
+        property <length> size: ta.pressed ? 14px : ta.has-hover && root.enabled ? 14px : 12px;
+        width: ta.pressed && root.enabled ? 17px : self.size;
+        height: self.size;
+        border-radius: self.size / 2;
+        y: (root.height - self.height) / 2;
+        x: root.checked ? root.width - self.width - (root.height - self.size) / 2 : (root.height - self.size) / 2;
+        background: !root.enabled ? (Theme.dark ? #ffffff5d : #0000005c)
+            : root.checked ? (Theme.dark ? #000000 : #ffffff)
+            : (Theme.dark ? #ffffffc8 : #000000a0);
+        animate x, width, height { duration: 167ms; easing: ease-out; }
+    }
+    fs := FocusScope {
+        enabled: root.enabled;
+        changed has-focus => {
+            if !self.has-focus { root.mouse-focus = false; }
+        }
+        key-pressed(e) => {
+            if e.text == " " || e.text == Key.Return {
+                root.toggled();
+                return accept;
+            }
+            reject
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down { root.mouse-focus = true; }
+            }
+            clicked => { root.toggled(); }
+        }
+    }
+    if fs.has-focus && !root.mouse-focus: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-radius: 13px;
+        border-width: 2px;
+        border-color: Theme.text;
+    }
+}
+
+component NavButton inherits Rectangle {
+    in property <NavItem> item;
+    in property <bool> selected;
+    in property <bool> compact;
+    callback clicked;
+    height: 36px;
+    border-radius: 4px;
+    background: selected ? Theme.nav-selected : ta.has-hover ? Theme.nav-hover : transparent;
+    ta := TouchArea {
+        clicked => { root.clicked(); }
+    }
+    // selection pill
+    Rectangle {
+        x: 0;
+        width: 3px;
+        height: root.selected ? 16px : 0px;
+        y: (root.height - self.height) / 2;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        animate height { duration: 167ms; easing: ease-out; }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        spacing: 14px;
+        Icon {
+            text: root.item.icon;
+            width: 20px;
+        }
+        if !root.compact: Text {
+            text: root.item.label;
+            vertical-alignment: center;
+            font-size: 14px;
+            overflow: elide;
+        }
+    }
+}
+
+component Card inherits Rectangle {
+    in property <SettingItem> item;
+    in property <string> confirm-text;
+    property <bool> armed;
+    callback changed(int, int);
+    disarm := Timer {
+        interval: 4s;
+        running: false;
+        triggered => {
+            root.armed = false;
+            self.running = false;
+        }
+    }
+    height: max(item.description == "" ? 60px : 70px, inner.preferred-height);
+    border-radius: Theme.radius;
+    background: ta.has-hover && item.enabled ? Theme.card-hover : Theme.card;
+    border-width: 1px;
+    border-color: Theme.card-stroke;
+    opacity: item.enabled ? 1 : 0.45;
+    ta := TouchArea { enabled: false; }
+
+    inner := HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        spacing: 16px;
+        alignment: stretch;
+        Icon {
+            text: root.item.icon;
+            font-size: 20px;
+            width: 24px;
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text {
+                text: root.item.title;
+                font-size: 14px;
+                wrap: word-wrap;
+            }
+            if root.item.description != "": Text {
+                text: root.item.description;
+                font-size: 12px;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+            }
+        }
+        if root.item.kind == 0: HorizontalLayout {
+            spacing: 12px;
+            alignment: end;
+            Text {
+                text: root.item.value;
+                vertical-alignment: center;
+                horizontal-alignment: right;
+                min-width: 28px;
+                color: Theme.text-secondary;
+            }
+            Slider {
+                width: 220px;
+                minimum: root.item.minimum;
+                maximum: root.item.maximum;
+                value: root.item.value;
+                // dragging replaces the `value` binding; keep following the monitor after that
+                property <int> want: root.item.value;
+                changed want => { self.value = self.want; }
+                enabled: root.item.enabled;
+                changed(v) => { root.changed(root.item.id, round(v)); }
+            }
+        }
+        // WinUI controls are 32px tall and centred in the card, not stretched to its height
+        if root.item.kind == 1: VerticalLayout {
+            alignment: center;
+            Dropdown {
+                width: 220px;
+                model: root.item.options;
+                current-index: root.item.value;
+                enabled: root.item.enabled;
+                selected(i) => { root.changed(root.item.id, i); }
+            }
+        }
+        if root.item.kind == 2: VerticalLayout {
+            alignment: center;
+            ToggleSwitch {
+                checked: root.item.value != 0;
+                enabled: root.item.enabled;
+                toggled => { root.changed(root.item.id, root.item.value != 0 ? 0 : 1); }
+            }
+        }
+        if root.item.kind == 4: Text {
+            text: root.item.text;
+            vertical-alignment: center;
+            color: Theme.text-secondary;
+            font-size: 14px;
+        }
+        if root.item.kind == 6: HorizontalLayout {
+            spacing: 4px;
+            alignment: end;
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    min-width: 160px;
+                    height: 32px;
+                    text: root.item.text;
+                    primary: root.item.value == 1;
+                    clicked => { root.changed(root.item.id, 1); }
+                }
+            }
+            if root.item.maximum == 1 && root.item.value == 0: VerticalLayout {
+              alignment: center;
+              Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 4px;
+                background: clear-ta.has-hover ? Theme.nav-hover : transparent;
+                clear-ta := TouchArea {
+                    clicked => { root.changed(root.item.id, 2); }
+                }
+                Icon {
+                    text: "\u{E711}";
+                    font-size: 12px;
+                    color: Theme.text-secondary;
+                }
+              }
+            }
+        }
+        if root.item.kind == 7: HorizontalLayout {
+            spacing: 6px;
+            alignment: end;
+            for c[i] in root.item.colors: VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 13px;
+                    background: c;
+                    border-width: root.item.value == i ? 3px : 1px;
+                    border-color: root.item.value == i ? Theme.text : Theme.card-stroke;
+                    TouchArea {
+                        enabled: root.item.enabled;
+                        mouse-cursor: pointer;
+                        clicked => { root.changed(root.item.id, i); }
+                    }
+                }
+            }
+        }
+        if root.item.kind == 8: HorizontalLayout {
+            spacing: 6px;
+            alignment: end;
+            for c[i] in root.item.colors: VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 4px;
+                    background: c;
+                    border-width: sw.has-hover ? 2px : 1px;
+                    border-color: sw.has-hover ? Theme.text : Theme.card-stroke;
+                    sw := TouchArea {
+                        enabled: root.item.enabled;
+                        mouse-cursor: pointer;
+                        clicked => { root.changed(root.item.id, i); }
+                    }
+                }
+            }
+        }
+        if root.item.kind == 5: VerticalLayout {
+            alignment: center;
+            Button {
+                height: 32px;
+                min-width: 120px;
+                text: root.armed ? root.confirm-text : root.item.text;
+                primary: root.armed;
+                enabled: root.item.enabled;
+                clicked => {
+                    if root.armed {
+                        root.armed = false;
+                        root.changed(root.item.id, 1);
+                    } else {
+                        root.armed = true;
+                        disarm.running = true;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "Monitor Control";
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 1040px;
+    preferred-height: 720px;
+    min-width: 640px;
+    min-height: 480px;
+    background: Theme.window;
+    default-font-family: "Segoe UI Variable Text";
+    default-font-size: 14px;
+
+    in property <[NavItem]> nav;
+    in property <[NavItem]> nav-footer;
+    in-out property <int> current-page: 0;
+    in property <string> page-title;
+    in property <[SettingItem]> items;
+    in property <string> monitor-name;
+    in property <string> monitor-detail;
+    in property <bool> connected;
+    // desktop wallpaper shown on the monitor picture's screen (solid colour when there is none)
+    in property <image> wallpaper;
+    in property <color> wallpaper-color: #000;
+    in property <string> status-text;
+    in property <string> confirm-text;
+    in-out property <bool> busy;
+    // 0 system, 1 light, 2 dark
+    in property <bool> dark: true;
+
+    callback page-selected(int);
+    public function scroll-to-top() { sv.content-y = 0; }
+    callback setting-changed(int, int);
+    // shortcut recording: Rust reads the physical key state on every key press
+    in property <bool> capturing;
+    callback hotkey-key();
+    public function focus-capture() { capture.focus(); }
+
+    property <bool> compact: root.width < 820px;
+
+    changed dark => { root.apply-theme(); }
+    init => { root.apply-theme(); }
+    function apply-theme() {
+        Theme.dark = root.dark;
+        Palette.color-scheme = root.dark ? ColorScheme.dark : ColorScheme.light;
+    }
+
+    capture := FocusScope {
+        x: 0;
+        y: 0;
+        width: 0;
+        height: 0;
+        key-pressed(e) => {
+            if !root.capturing { return reject; }
+            root.hotkey-key();
+            accept
+        }
+    }
+
+    HorizontalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        // ---- NavigationView pane ----
+        VerticalLayout {
+            width: root.compact ? 56px : 280px;
+            padding: 6px;
+            padding-top: 12px;
+            spacing: 4px;
+            animate width { duration: 200ms; easing: ease-out; }
+
+            // monitor header
+            if !root.compact: VerticalLayout {
+                padding-left: 12px;
+                padding-bottom: 12px;
+                alignment: start;
+                vertical-stretch: 0;
+                Text {
+                    text: root.monitor-name;
+                    font-size: 18px;
+                    font-weight: 600;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.monitor-detail;
+                    font-size: 12px;
+                    color: Theme.text-secondary;
+                    overflow: elide;
+                }
+                // product shot; hidden when the window is too short for it and the nav items
+                if root.connected && root.height >= 640px: Rectangle {
+                    height: 142px;
+                    Rectangle {
+                        x: (parent.width - self.width) / 2 - 6px;
+                        y: 12px;
+                        width: min(parent.width - 12px, 208px);
+                        height: self.width * 1175 / 1998;
+                        // the open screen of monitor.svg (viewBox 1998x1175), as fractions of the picture
+                        Rectangle {
+                            x: parent.width * 0.01502;
+                            y: parent.height * 0.02298;
+                            width: parent.width * 0.96997;
+                            height: parent.height * 0.92085;
+                            background: root.wallpaper-color;
+                            clip: true;
+                            Image {
+                                width: 100%;
+                                height: 100%;
+                                source: root.wallpaper;
+                                image-fit: cover;
+                                image-rendering: smooth;
+                            }
+                        }
+                        Image {
+                            width: 100%;
+                            height: 100%;
+                            // vector: rendered sharp at any size and DPI
+                            source: @image-url("../assets/monitor.svg");
+                            image-fit: fill;
+                            image-rendering: smooth;
+                        }
+                    }
+                }
+            }
+            for item[i] in root.nav: NavButton {
+                item: item;
+                compact: root.compact;
+                selected: root.current-page == i;
+                clicked => {
+                    root.current-page = i;
+                    root.page-selected(i);
+                }
+            }
+            Rectangle { vertical-stretch: 1; }
+            for item[i] in root.nav-footer: NavButton {
+                item: item;
+                compact: root.compact;
+                selected: root.current-page == root.nav.length + i;
+                clicked => {
+                    root.current-page = root.nav.length + i;
+                    root.page-selected(root.nav.length + i);
+                }
+            }
+        }
+
+        // ---- content ----
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.dark ? #272727 : #f9f9f9;
+            border-top-left-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.card-stroke;
+
+            VerticalLayout {
+                padding-left: 36px;
+                padding-right: 24px;
+                padding-top: 28px;
+                spacing: 16px;
+                HorizontalLayout {
+                    Text {
+                        text: root.page-title;
+                        font-size: 28px;
+                        font-weight: 600;
+                        font-family: "Segoe UI Variable Display";
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    if root.status-text != "": Text {
+                        text: root.status-text;
+                        color: Theme.text-secondary;
+                        vertical-alignment: center;
+                        font-size: 12px;
+                    }
+                }
+                sv := ScrollView {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        padding-right: 12px;
+                        padding-bottom: 24px;
+                        spacing: 4px;
+                        for item in root.items: VerticalLayout {
+                            if item.kind == 3: Text {
+                                text: item.title;
+                                font-size: 14px;
+                                font-weight: 600;
+                                height: 44px;
+                                vertical-alignment: bottom;
+                            }
+                            if item.kind != 3: Card {
+                                item: item;
+                                confirm-text: root.confirm-text;
+                                changed(id, v) => { root.setting-changed(id, v); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

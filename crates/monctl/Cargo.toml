@@ -1,0 +1,10 @@
+[package]
+name = "monctl"
+description = "Command-line monitor control over USB HID"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mc-hid.workspace = true
+anyhow.workspace = true

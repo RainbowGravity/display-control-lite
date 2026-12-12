@@ -1,0 +1,10 @@
+[package]
+name = "mc-hid"
+description = "Gaming monitor control over USB HID (scaler \"UART over HID\" OSD protocol)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hidapi.workspace = true
+thiserror.workspace = true

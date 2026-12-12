@@ -1,0 +1,4 @@
+/target/
+# third-party strings that may be lying around locally; never commit them
+/locales/gi/
+*.log
