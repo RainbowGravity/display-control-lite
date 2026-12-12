@@ -175,6 +175,12 @@ pub fn chips(st: &State) -> ModelRc<ChipRow> {
             push(icon, v.to_string(), cmd);
         }
     }
+    // lighting: always there as a way to its page, with the running effect or "off"
+    if let Some(on) = get(st, Cmd::RgbLighting) {
+        let effect = st.cfg.led.effect;
+        let state = if on != 0 && effect != 0 { st.i18n.t(&format!("led.effect.{effect}")) } else { st.i18n.t("OFF") };
+        push("\u{E781}", format!("RGB · {state}"), Cmd::RgbLighting);
+    }
 
     // greedy wrap by an estimated width (12 px Segoe UI ≈ 6.5 px per character)
     const WIDTH: f32 = 248.0;

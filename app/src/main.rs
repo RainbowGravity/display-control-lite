@@ -475,6 +475,7 @@ fn panel_refreshed(s: &mut State) {
 /// Update only values of the visible list (keeps ComboBox popups and slider drags stable).
 fn refresh_values(ui: &MainWindow, st: &State) {
     ui.set_capturing(st.recording.is_some());
+    refresh_preview(ui, st);
     let model = ui.get_items();
     let fresh = st.items();
     if model.row_count() != fresh.len() {
@@ -1078,7 +1079,6 @@ fn on_event(ui: &MainWindow, ev: Event) {
             if let Some(id) = &s.identity {
                 ui.set_monitor_detail(header_detail(&s, id).into());
             }
-            refresh_preview(ui, &s);
             refresh_values(ui, &s);
         }
         Event::PanelProtect(code) => {
