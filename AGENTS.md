@@ -4,7 +4,8 @@ Guide for AI coding agents and humans working on **Display Control Lite**: an op
 unofficial Windows replacement for the vendor's monitor utility ("GI" in code comments). It controls
 MSI monitors over USB HID: 64-byte reports (Report ID 1) carrying ASCII OSD frames, e.g. read
 `5800RRR\r`, write `5b00RRRVVV\r`. Rust + Slint 1.19 (Fluent / WinUI 3 look), 15 UI languages.
-The README is in Russian; code, comments, commits and this file are in English. Windows only.
+`README.md` is in English with a Russian twin `README.ru.md` (keep both in step); code, comments,
+commits and this file are in English. Windows only.
 
 ## Layout
 

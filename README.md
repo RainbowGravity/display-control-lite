@@ -1,187 +1,186 @@
 # Display Control Lite
 
+[Русская версия](README.ru.md)
+
 > [!IMPORTANT]
-> **Display Control Lite — независимый неофициальный проект.** Он не связан с компанией
-> Micro-Star International Co., Ltd. (MSI), не одобрен ею и ею не поддерживается.
-> MSI не несёт ответственности за эту программу, и вопросы о ней не нужно направлять в
-> поддержку MSI. Названия MSI, Gaming Intelligence и Mystic Light — товарные знаки их
-> владельцев. Здесь они упоминаются только для того, чтобы указать совместимость.
->
-> Программа общается с монитором по протоколу, восстановленному независимо. Вы пользуетесь
-> ею на свой страх и риск, без каких-либо гарантий. Это особенно касается записи настроек
-> подсветки во flash и запуска обслуживания OLED-панели.
->
-> *Display Control Lite is an independent, unofficial project. It is not affiliated with,
-> endorsed by, or supported by Micro-Star International Co., Ltd. (MSI). MSI, Gaming
+> **Display Control Lite is an independent, unofficial project.** It is not affiliated with,
+> endorsed by, or supported by Micro-Star International Co., Ltd. (MSI). MSI is not responsible
+> for this program, and questions about it should not be sent to MSI support. MSI, Gaming
 > Intelligence and Mystic Light are trademarks of their respective owners and are used here
-> only to describe compatibility. Use at your own risk; no warranty is provided.*
+> only to describe compatibility.
+>
+> The program talks to the monitor over an independently reconstructed protocol. Use it at your
+> own risk; no warranty is provided. This applies especially to saving lighting settings to
+> flash and to starting OLED panel maintenance.
 
-Лёгкая альтернатива утилите Gaming Intelligence (GI). Рассчитана только на мониторы MSI,
-которыми можно управлять по USB (нужен кабель USB upstream от монитора к компьютеру).
+A lightweight alternative to the Gaming Intelligence (GI) utility. It works only with MSI
+monitors that can be controlled over USB (the monitor's USB upstream cable must be connected
+to the computer).
 
-Написана на Rust + Slint (стиль Fluent / WinUI 3). Не использует закрытые DLL, не содержит
-Norton, телеметрии и OpenCV.
+Written in Rust + Slint (Fluent / WinUI 3 style). No closed-source DLLs, no bundled Norton,
+no telemetry, no OpenCV.
 
-Проверено на MPG321URX QD-OLED (USB HID `1462:3FA4`, прошивка 021).
+Tested on the MPG321URX QD-OLED (USB HID `1462:3FA4`, firmware 021).
 
 | | Gaming Intelligence | Display Control Lite |
 |---|---|---|
-| Дистрибутив | 1,19 ГБ | ~6 МБ |
-| ОЗУ в покое | >100 МБ | ~15 МБ (private) |
-| Зависимости | .NET Framework, VC++ x86, 30+ DLL | нет |
+| Download | 1.19 GB | ~6 MB |
+| RAM when idle | >100 MB | ~15 MB (private) |
+| Dependencies | .NET Framework, VC++ x86, 30+ DLLs | none |
 
-## Установка
+## Installation
 
-Скачайте `DisplayControlLite-<версия>-setup.exe` со страницы
-[Releases](https://github.com/RainbowGravity/display-control-lite/releases) и запустите его.
-Права администратора не нужны: программа ставится в `%LOCALAPPDATA%\Programs\Display Control Lite`
-и добавляет ярлык в меню «Пуск». При установке можно включить автозапуск вместе с Windows (в трее).
+Download `DisplayControlLite-<version>-setup.exe` from
+[Releases](https://github.com/RainbowGravity/display-control-lite/releases) and run it.
+No administrator rights are needed: the app installs to
+`%LOCALAPPDATA%\Programs\Display Control Lite` and adds a Start menu shortcut. The installer
+can also make it start with Windows (in the tray).
 
-Удаляется через «Параметры → Приложения». Удаление убирает автозапуск и ярлыки, а настройки в
-`%APPDATA%\DisplayControlLite` оставляет: при повторной установке они подхватятся.
+Uninstall it from Settings → Apps. Uninstalling removes autostart and shortcuts but keeps your
+settings in `%APPDATA%\DisplayControlLite`, so a reinstall picks them up.
 
-## Структура
+> Close GI completely before running Display Control Lite, including its background
+> processes. If both programs run at the same time, they steal each other's replies from the
+> monitor: GI then shows false OLED protection reminders and swallows some G key presses.
+
+## Repository layout
 
 ```
-crates/mc-hid    протокол HID (без ввода-вывода в protocol.rs) + транспорт; таблица команд генерируется
+crates/mc-hid    HID protocol (no I/O in protocol.rs) + transport; the command table is generated
 crates/monctl    CLI: monctl info | get | set | dump | raw | led | commands
-app/             GUI (Slint, Fluent), трей, автозапуск, горячие клавиши, клавиша G, уведомления
-locales/         переводы (JSON)
-docs/            описание протокола OSD и подсветки
-installer/       скрипт установщика Inno Setup
-tools/           генератор таблицы команд, проверка переводов, сборка установщика
+app/             GUI (Slint, Fluent), tray, autostart, shortcuts, G key, notifications
+locales/         translations (JSON)
+docs/            OSD and lighting protocol notes (in Russian)
+installer/       Inno Setup script
+tools/           command table generator, translation checker, installer build
 ```
 
-## Сборка
+## Building
 
 ```powershell
 cargo build --release
 ```
 
-Результат: `target\release\DisplayControlLite.exe` и `target\release\monctl.exe`.
+Output: `target\release\DisplayControlLite.exe` and `target\release\monctl.exe`.
 
-Установщик собирается [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+The installer is built with [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 (`winget install JRSoftware.InnoSetup`):
 
 ```powershell
 .\tools\build_installer.ps1
 ```
 
-Он собирает release-версию и кладёт `target\installer\DisplayControlLite-<версия>-setup.exe`;
-версия берётся из `Cargo.toml`.
+It builds the release binaries and writes `target\installer\DisplayControlLite-<version>-setup.exe`;
+the version comes from `Cargo.toml`.
 
-> Перед запуском закройте GI полностью, включая его фоновые процессы. Если обе программы
-> работают одновременно, они перехватывают ответы монитора друг у друга. Тогда GI
-> показывает ложные напоминания о защите OLED и забирает часть нажатий клавиши G.
+## Languages
 
-## Языки
+15 languages are built in. All translations were made for this project; no strings are taken
+from GI. Features are named by what they do ("screen magnifier", "shadow boost", "RGB
+lighting") rather than by marketing names. If a language lacks a string, the English text is
+shown.
 
-Встроено 15 языков. Все переводы сделаны для этого проекта, строки из GI не используются.
-Функции названы по смыслу («экранная лупа», «осветление теней», «подсветка»), без
-фирменных маркетинговых названий. Если в языке нет строки, показывается английский текст.
+To add or fix a language without rebuilding, put `xx.json` into a `locales` folder next to the
+exe or into `%APPDATA%\DisplayControlLite\locales`. The format is a flat
+`{"key": "text"}` object; the language name goes in `"_name"`, and `locales/en.json` lists all
+keys. After editing translations run `python -I tools/check_locales.py`: it checks that the
+keys match English, placeholders such as `{n}` are intact, and no brand names slipped in.
 
-Чтобы добавить или поправить язык без пересборки, положите `xx.json` в папку `locales`
-рядом с exe или в `%APPDATA%\DisplayControlLite\locales`. Формат — плоский объект
-`{"ключ": "текст"}`, имя языка задаётся в `"_name"`; список ключей есть в
-`locales/en.json`. После правки переводов запустите `python -I tools/check_locales.py`:
-он проверяет, что ключи совпадают с английскими, подстановки вроде `{n}` на месте и
-фирменных названий нет.
+## Sidebar
 
-## Меню слева
+Under the monitor name there is a drawing of the monitor (vector `app/assets/monitor.svg`)
+showing the desktop wallpaper of that monitor. The wallpaper is scaled down with WIC on a
+background thread, and while the window is open the app checks every 5 seconds whether it has
+changed.
 
-Под названием монитора нарисован сам монитор (векторный `app/assets/monitor.svg`).
-В его экране показываются обои рабочего стола этого монитора. Обои уменьшаются через WIC
-в фоновом потоке, и, пока окно открыто, программа раз в 5 секунд проверяет, не сменились
-ли они.
+On top of the picture's screen you see what the monitor itself draws:
 
-Поверх экрана картинки видно то же, что монитор рисует у себя:
+- **Refresh rate and timer**: dark plates in the selected corner. As on the monitor, the
+  refresh rate sits at the screen edge and the timer next to it, closer to the centre: below the
+  refresh rate in the top corners, above it in the bottom ones. The timer countdown can't be
+  read over USB, so its start value `15:00` is shown.
+- **Signal info**: input and refresh rate at the right edge.
+- **Crosshair**: the selected style (1–6, our own vector drawings) and colour. "Auto" is drawn
+  dark blue on light wallpapers and white on dark ones, judged by the brightness of the
+  wallpaper's centre.
 
-- **Частота обновления и таймер** — тёмные плашки в выбранном углу. Как на мониторе, частота стоит
-  у края экрана, а таймер рядом с ней ближе к центру: в верхних углах таймер под частотой,
-  в нижних — над ней. Сам обратный отсчёт таймера по USB не
-  читается, поэтому показано начальное значение `15:00`.
-- **Сведения о сигнале** — вход и частота у правого края.
-- **Прицел** — выбранный вид (1–6, свои векторные рисунки) и цвет. «Авто» показан тёмно-синим
-  на светлых обоях и белым на тёмных: середина обоев оценивается по яркости.
+Below the picture a row shows the picture mode, the HDR profile (only with an HDR signal),
+brightness, contrast and sharpness; zero values are hidden. The RGB button always comes last:
+with lighting on, the LED on its icon is filled and glowing and the effect is named next to
+it; with lighting off, the LED is empty and struck through.
 
-Под картинкой в строку выводятся режим изображения, профиль HDR (только при HDR-сигнале),
-яркость, контраст и чёткость; нулевые значения не показываются. Последней всегда стоит
-кнопка RGB: при включённой подсветке светодиод на значке закрашен и светится, рядом
-указан эффект; при выключенной он пустой и перечёркнут. Над картинкой — сколько
-примерно осталось до напоминания о восстановлении матрицы. Монитор свой счётчик не сообщает, поэтому
-программа считает время сама: минуты, пока монитор подключён, против 4 или 24 часов (по
-настройке «Напоминание»). Отсчёт начинается заново после запуска восстановления из программы
-или из уведомления, а также если монитор после срока был выключен дольше 6 минут (он
-проводит цикл в режиме ожидания). Когда монитор сам просит восстановление, показывается
-«Пора восстановить матрицу».
+Above the picture is roughly how long is left until the panel refresh reminder. The monitor
+doesn't report its own counter, so the app counts by itself: minutes while the monitor is
+connected, against 4 or 24 hours (the "Refresh reminder" setting). The count restarts after a
+refresh is started from the app or from the notification, and when the monitor was off for
+more than 6 minutes after the deadline (it runs the cycle in standby). When the monitor itself
+asks for a refresh, "Panel refresh is due" is shown.
 
-Плашки под картинкой, строка времени над ней и всё, что нарисовано на экране картинки
-(частота, таймер, сведения о сигнале, прицел), кликабельны: нажатие открывает страницу, где
-это настраивается, прокручивает её до нужной строки и ненадолго выделяет её рамкой.
+The chips below the picture, the time line above it and everything drawn on the picture's
+screen (refresh rate, timer, signal info, crosshair) are clickable: a click opens the page
+where that is set, scrolls to the right row and briefly outlines it.
 
-## Горячие клавиши и клавиша G
+## Shortcuts and the G key
 
-Страница «Горячие клавиши»:
+The "Shortcuts" page:
 
-- **Клавиша G на мониторе.** Можно выбрать, что она делает; по умолчанию открывает окно,
-  как в GI. Программа опрашивает регистр `110` раз в 300 мс. Монитор запоминает нажатие
-  и сбрасывает его при чтении.
-- **Сочетания клавиш.** Работают во всей системе (`RegisterHotKey`). Набор действий тот же,
-  что у GI для этой модели: яркость ±5, игровой режим, источник сигнала, счётчик частоты,
-  таймер, прицел, экранная лупа, KVM, HDMI CEC, DSC, размер изображения.
-  - Нажмите кнопку, затем сочетание. Нужен модификатор; без него можно назначить только
-    F1–F24 и мультимедийные клавиши.
-  - Esc отменяет ввод, Backspace или ✕ удаляют сочетание.
-  - Клавиши определяются по физическому положению, раскладка не важна.
-  - Если сочетание уже занято другой программой, под ним появится предупреждение.
+- **The G key on the monitor.** You can choose what it does; by default it opens the window,
+  as in GI. The app polls register `110` every 300 ms; the monitor latches a press and clears
+  it on read.
+- **Keyboard shortcuts.** System-wide (`RegisterHotKey`). The set of actions is the same as
+  GI's for this model: brightness ±5, game mode, input source, refresh rate counter, timer,
+  crosshair, screen magnifier, KVM, HDMI CEC, DSC, image size.
+  - Press the button, then the key combination. A modifier is required; without one only
+    F1–F24 and media keys can be assigned.
+  - Esc cancels, Backspace or ✕ removes the shortcut.
+  - Keys are matched by physical position, so the keyboard layout doesn't matter.
+  - If another program already uses the combination, a warning appears under it.
 
-## Напоминание о защите OLED-панели
+## OLED panel protection reminder
 
-Как и GI, программа раз в секунду опрашивает событие `6800;30`. Когда монитор просит
-обслуживание (4 или 1500 часов работы, прерванный цикл и т. п.), появляется уведомление
-Windows с высоким приоритетом и сценарием «напоминание». Оно остаётся на экране, пока не
-выбрать «Запустить», «Позже» или «Отмена». Выбранный ответ отправляется монитору
-(`5b00;3000X`).
+Like GI, the app polls event `6800;30` once a second. When the monitor asks for maintenance
+(4 or 1500 hours of use, an interrupted cycle and so on), a high-priority Windows reminder
+notification appears. It stays on screen until you choose "Run", "Later" or "Cancel", and the
+answer is sent to the monitor (`5b00;3000X`).
 
-- Если ничего не выбрать за 50 секунд, ответ выбирается как в GI: обычное событие
-  отменяется, принудительное обслуживание запускается.
-- Чтобы Windows показывала всплывающие баннеры, программа создаёт ярлык
-  `Display Control Lite` в меню «Пуск» с AppUserModelID `DisplayControlLite.Desktop`.
-- Проверить вид уведомления без монитора можно командой
-  `DisplayControlLite.exe --simulate-panel-protect 13`. В этом режиме программа вообще не
-  обращается к монитору.
+- If nothing is chosen within 50 seconds, the answer follows GI: a regular event is
+  cancelled, forced maintenance is started.
+- For Windows to show pop-up banners, the app creates a `Display Control Lite` Start menu
+  shortcut with the AppUserModelID `DisplayControlLite.Desktop`.
+- To see the notification without a monitor, run
+  `DisplayControlLite.exe --simulate-panel-protect 13`. In this mode the app doesn't talk to
+  the monitor at all.
 
-## Подсветка
+## Lighting
 
-На странице «Подсветка» можно включить подсветку и задать её яркость (регистры 086/074),
-выбрать один из 11 эффектов и цвет каждого из 9 светодиодов (палитра и R/G/B).
-Светодиоды управляются HID feature report `0x72` длиной 168 байт, протокол V34
-(см. `docs/LIGHTING.md`).
+The "Lighting" page turns the lighting on and sets its brightness (registers 086/074), picks
+one of 11 effects and the colour of each of the 9 LEDs (palette and R/G/B). The LEDs are driven
+by the 168-byte HID feature report `0x72`, protocol V34 (see `docs/LIGHTING.md`).
 
-- Изменения применяются сразу. Во flash контроллера состояние записывается один раз,
-  через 3 секунды после последнего изменения.
-- Контроллер сообщает только текущий эффект, поэтому цвета хранятся в `config.json`.
-- CLI: `monctl led`, `monctl led <эффект> [RRGGBB] [save]`.
+- Changes apply immediately. The state is saved to the controller's flash once, 3 seconds
+  after the last change.
+- The controller reports only the current effect, so colours are kept in `config.json`.
+- CLI: `monctl led`, `monctl led <effect> [RRGGBB] [save]`.
 
-## Как устроено
+## How it works
 
-Окно никогда не ждёт USB: всё общение с монитором идёт в фоновом потоке
-(`app/src/worker.rs`).
+The window never waits for USB: all communication with the monitor runs on a background
+thread (`app/src/worker.rs`).
 
-- **Запись подтверждается чтением.** После каждой записи значение читается каждые 25 мс,
-  до 8 раз, пока монитор не покажет новое. Переключатель встаёт в новое положение только
-  после этого подтверждения.
-- **Повторы схлопываются.** Если запросы приходят, пока монитор занят, отправляется только
-  последнее значение. Так ведут себя и быстрые щелчки, и движение ползунка.
-- **Набор настроек определяется опросом.** При первом подключении программа опрашивает
-  монитор и сохраняет список доступных настроек в `%APPDATA%\DisplayControlLite\features.json`
-  (отдельно для каждой модели и прошивки).
+- **Writes are confirmed by reading back.** After each write the value is read every 25 ms,
+  up to 8 times, until the monitor reports the new one. A switch flips only after this
+  confirmation.
+- **Repeats are collapsed.** If requests arrive while the monitor is busy, only the latest
+  value is sent. Fast clicks and slider drags both behave this way.
+- **Available settings are probed.** On first connection the app probes the monitor and saves
+  the list of supported settings in `%APPDATA%\DisplayControlLite\features.json` (per model
+  and firmware).
 
-Раньше программа называлась Monitor Control. При первом запуске под новым именем она
-сама переносит папку настроек из `%APPDATA%\MonitorControl`, запись автозапуска и ярлык
-в меню «Пуск».
+The app used to be called Monitor Control. On the first start under the new name it moves the
+settings folder from `%APPDATA%\MonitorControl`, the autostart entry and the Start menu
+shortcut by itself.
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE). Интерфейс сделан на [Slint](https://slint.dev) по его
+MIT, see [LICENSE](LICENSE). The UI is built with [Slint](https://slint.dev) under its
 Royalty-free License.
