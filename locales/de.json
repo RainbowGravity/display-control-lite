@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc bricht ab, Backspace entfernt",
  "hotkey.busy": "Diese Tastenkombination wird bereits von einer anderen App verwendet, wählen Sie eine andere",
  "action.none": "Nichts",
- "action.show": "Monitor Control öffnen",
+ "action.show": "Display Control Lite öffnen",
  "action.brightness_up": "Helligkeit +5",
  "action.brightness_down": "Helligkeit −5",
  "action.next_mode": "Nächster Bildmodus",

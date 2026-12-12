@@ -1,7 +1,7 @@
 """Check locales/*.json against locales/en.json.
 
 Every language must have exactly the English keys, keep the {placeholders}
-and avoid vendor brand names. Usage (from the MonitorControl folder):
+and avoid vendor brand names. Usage (from the project folder):
     python -I tools/check_locales.py
 """
 import codecs, glob, json, os, re, sys

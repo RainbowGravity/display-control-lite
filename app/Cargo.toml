@@ -1,5 +1,5 @@
 [package]
-name = "monitor-control"
+name = "display-control-lite"
 description = "Lightweight control center for gaming monitors with a USB HID OSD interface"
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ license.workspace = true
 build = "build.rs"
 
 [[bin]]
-name = "MonitorControl"
+name = "DisplayControlLite"
 path = "src/main.rs"
 
 [dependencies]

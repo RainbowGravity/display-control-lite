@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc เพื่อยกเลิก, Backspace เพื่อลบ",
  "hotkey.busy": "แอปอื่นใช้ทางลัดนี้อยู่แล้ว โปรดเลือกทางลัดอื่น",
  "action.none": "ไม่ทำอะไร",
- "action.show": "เปิด Monitor Control",
+ "action.show": "เปิด Display Control Lite",
  "action.brightness_up": "ความสว่าง +5",
  "action.brightness_down": "ความสว่าง −5",
  "action.next_mode": "โหมดภาพถัดไป",

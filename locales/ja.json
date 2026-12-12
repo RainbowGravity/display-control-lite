@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc でキャンセル、Backspace で削除",
  "hotkey.busy": "このショートカットは別のアプリで使用されています。別のキーを選んでください",
  "action.none": "何もしない",
- "action.show": "Monitor Control を開く",
+ "action.show": "Display Control Lite を開く",
  "action.brightness_up": "明るさ +5",
  "action.brightness_down": "明るさ −5",
  "action.next_mode": "次の画質モード",

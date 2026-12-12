@@ -1,4 +1,4 @@
-//! Persistent app settings in %APPDATA%\MonitorControl\config.json.
+//! Persistent app settings in %APPDATA%\DisplayControlLite\config.json.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -50,7 +50,7 @@ impl Default for Config {
 }
 
 pub fn data_dir() -> PathBuf {
-    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("MonitorControl")
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("DisplayControlLite")
 }
 
 impl Config {

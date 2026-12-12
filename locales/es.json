@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc cancela, Backspace borra",
  "hotkey.busy": "Otra aplicación ya usa este atajo, elige otro",
  "action.none": "Nada",
- "action.show": "Abrir Monitor Control",
+ "action.show": "Abrir Display Control Lite",
  "action.brightness_up": "Brillo +5",
  "action.brightness_down": "Brillo −5",
  "action.next_mode": "Siguiente modo de imagen",

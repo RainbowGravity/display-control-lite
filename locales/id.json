@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc untuk membatalkan, Backspace untuk menghapus",
  "hotkey.busy": "Pintasan ini sudah digunakan aplikasi lain, pilih pintasan lain",
  "action.none": "Tidak ada",
- "action.show": "Buka Monitor Control",
+ "action.show": "Buka Display Control Lite",
  "action.brightness_up": "Kecerahan +5",
  "action.brightness_down": "Kecerahan −5",
  "action.next_mode": "Mode gambar berikutnya",

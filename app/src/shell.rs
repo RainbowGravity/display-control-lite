@@ -4,8 +4,8 @@ use tray_icon::menu::{Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-const RUN_VALUE: &str = "MonitorControl";
-pub const WINDOW_TITLE: &str = "Monitor Control";
+const RUN_VALUE: &str = "DisplayControlLite";
+pub const WINDOW_TITLE: &str = "Display Control Lite";
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -108,7 +108,7 @@ pub fn claim_single_instance() -> bool {
     use windows_sys::Win32::System::Threading::CreateMutexW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW};
     unsafe {
-        let _ = CreateMutexW(std::ptr::null(), 0, wide("Local\\MonitorControl.SingleInstance").as_ptr());
+        let _ = CreateMutexW(std::ptr::null(), 0, wide("Local\\DisplayControlLite.SingleInstance").as_ptr());
         if GetLastError() != ERROR_ALREADY_EXISTS {
             return true; // keep the mutex for the life of the process
         }
@@ -119,5 +119,31 @@ pub fn claim_single_instance() -> bool {
             SetForegroundWindow(hwnd);
         }
         false
+    }
+}
+
+/// One-time move from the app's previous name ("Monitor Control"): settings folder,
+/// autostart entry, Start-menu shortcut and notification registration. Safe to call on
+/// every start; does nothing once the old traces are gone.
+pub fn migrate_from_old_name() {
+    use windows_sys::Win32::System::Registry::{RegDeleteKeyValueW, RegDeleteTreeW, RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_SZ};
+    const OLD_RUN_VALUE: &str = "MonitorControl";
+    let Some(appdata) = std::env::var_os("APPDATA").map(std::path::PathBuf::from) else { return };
+
+    let (old_dir, new_dir) = (appdata.join("MonitorControl"), crate::config::data_dir());
+    if old_dir.is_dir() && !new_dir.exists() {
+        let _ = std::fs::rename(&old_dir, &new_dir);
+    }
+    let _ = std::fs::remove_file(appdata.join("Microsoft\\Windows\\Start Menu\\Programs\\Monitor Control.lnk"));
+    unsafe {
+        let mut size = 0u32;
+        let run = wide(RUN_KEY);
+        let old = wide(OLD_RUN_VALUE);
+        let had_autostart = RegGetValueW(HKEY_CURRENT_USER, run.as_ptr(), old.as_ptr(), RRF_RT_REG_SZ, std::ptr::null_mut(), std::ptr::null_mut(), &mut size) == 0;
+        if had_autostart {
+            RegDeleteKeyValueW(HKEY_CURRENT_USER, run.as_ptr(), old.as_ptr());
+            set_autostart(true);
+        }
+        RegDeleteTreeW(HKEY_CURRENT_USER, wide("Software\\Classes\\AppUserModelId\\MonitorControl.Desktop").as_ptr());
     }
 }

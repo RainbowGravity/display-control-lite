@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc pour annuler, Backspace pour supprimer",
  "hotkey.busy": "Ce raccourci est déjà utilisé par une autre application, choisissez-en un autre",
  "action.none": "Aucune action",
- "action.show": "Ouvrir Monitor Control",
+ "action.show": "Ouvrir Display Control Lite",
  "action.brightness_up": "Luminosité +5",
  "action.brightness_down": "Luminosité −5",
  "action.next_mode": "Mode d'image suivant",

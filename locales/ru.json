@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc — отмена, Backspace — удалить",
  "hotkey.busy": "Это сочетание уже занято другой программой, выберите другое",
  "action.none": "Ничего",
- "action.show": "Открыть Monitor Control",
+ "action.show": "Открыть Display Control Lite",
  "action.brightness_up": "Яркость +5",
  "action.brightness_down": "Яркость −5",
  "action.next_mode": "Следующий режим изображения",

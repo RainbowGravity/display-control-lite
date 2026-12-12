@@ -226,7 +226,7 @@
  "hotkey.hint": "按 Esc 取消，按 Backspace 移除",
  "hotkey.busy": "其他應用程式已在使用此快速鍵，請另選一組",
  "action.none": "無動作",
- "action.show": "開啟 Monitor Control",
+ "action.show": "開啟 Display Control Lite",
  "action.brightness_up": "亮度 +5",
  "action.brightness_down": "亮度 −5",
  "action.next_mode": "下一個畫面模式",

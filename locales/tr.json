@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc iptal eder, Backspace kaldırır",
  "hotkey.busy": "Bu kısayolu başka bir uygulama kullanıyor, farklı bir kısayol seçin",
  "action.none": "Hiçbir şey",
- "action.show": "Monitor Control'ü aç",
+ "action.show": "Display Control Lite'ı aç",
  "action.brightness_up": "Parlaklık +5",
  "action.brightness_down": "Parlaklık −5",
  "action.next_mode": "Sonraki görüntü modu",

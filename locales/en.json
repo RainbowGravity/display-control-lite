@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc cancels, Backspace removes",
  "hotkey.busy": "Another app already uses this shortcut, pick a different one",
  "action.none": "Nothing",
- "action.show": "Open Monitor Control",
+ "action.show": "Open Display Control Lite",
  "action.brightness_up": "Brightness +5",
  "action.brightness_down": "Brightness −5",
  "action.next_mode": "Next picture mode",

@@ -3,7 +3,7 @@
 //! A language is a flat JSON object `{ "key": "text", ... }` plus optional
 //! `"_name"` (native language name). Built-in languages are embedded in the exe;
 //! extra or overriding ones are loaded from `<exe dir>\locales\*.json` and
-//! `%APPDATA%\MonitorControl\locales\*.json`, so adding a language needs no rebuild.
+//! `%APPDATA%\DisplayControlLite\locales\*.json`, so adding a language needs no rebuild.
 //! Missing keys fall back to English, then to the key itself.
 
 use std::collections::HashMap;

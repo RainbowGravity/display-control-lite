@@ -481,6 +481,7 @@ fn main() -> Result<(), slint::PlatformError> {
         return Ok(());
     }
     let start_hidden = std::env::args().any(|a| a == "--minimized");
+    shell::migrate_from_old_name();
     let cfg = config::Config::load();
     let mut i18n = i18n::I18n::load();
     i18n.select(&cfg.language);

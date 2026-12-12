@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc से रद्द करें, Backspace से हटाएँ",
  "hotkey.busy": "यह शॉर्टकट पहले से कोई दूसरा ऐप उपयोग कर रहा है, कोई अलग शॉर्टकट चुनें",
  "action.none": "कुछ नहीं",
- "action.show": "Monitor Control खोलें",
+ "action.show": "Display Control Lite खोलें",
  "action.brightness_up": "चमक +5",
  "action.brightness_down": "चमक −5",
  "action.next_mode": "अगला चित्र मोड",

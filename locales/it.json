@@ -226,7 +226,7 @@
  "hotkey.hint": "Esc annulla, Backspace rimuove",
  "hotkey.busy": "Questa scorciatoia è già usata da un'altra app, scegline un'altra",
  "action.none": "Nessuna azione",
- "action.show": "Apri Monitor Control",
+ "action.show": "Apri Display Control Lite",
  "action.brightness_up": "Luminosità +5",
  "action.brightness_down": "Luminosità −5",
  "action.next_mode": "Modalità immagine successiva",

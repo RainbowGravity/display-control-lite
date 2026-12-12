@@ -804,6 +804,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "display-control-lite"
+version = "0.1.0"
+dependencies = [
+ "embed-resource",
+ "mc-hid",
+ "raw-window-handle",
+ "serde",
+ "serde_json",
+ "slint",
+ "slint-build",
+ "tray-icon",
+ "windows 0.61.3",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2390,22 +2406,6 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "mc-hid",
-]
-
-[[package]]
-name = "monitor-control"
-version = "0.1.0"
-dependencies = [
- "embed-resource",
- "mc-hid",
- "raw-window-handle",
- "serde",
- "serde_json",
- "slint",
- "slint-build",
- "tray-icon",
- "windows 0.61.3",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

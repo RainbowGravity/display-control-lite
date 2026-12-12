@@ -1,7 +1,7 @@
-# Monitor Control
+# Display Control Lite
 
 > [!IMPORTANT]
-> **Monitor Control — независимый неофициальный проект.** Он не связан с компанией
+> **Display Control Lite — независимый неофициальный проект.** Он не связан с компанией
 > Micro-Star International Co., Ltd. (MSI), не одобрен ею и ею не поддерживается.
 > MSI не несёт ответственности за эту программу, и вопросы о ней не нужно направлять в
 > поддержку MSI. Названия MSI, Gaming Intelligence и Mystic Light — товарные знаки их
@@ -11,18 +11,20 @@
 > ею на свой страх и риск, без каких-либо гарантий. Это особенно касается записи настроек
 > подсветки во flash и запуска обслуживания OLED-панели.
 >
-> *Monitor Control is an independent, unofficial project. It is not affiliated with,
+> *Display Control Lite is an independent, unofficial project. It is not affiliated with,
 > endorsed by, or supported by Micro-Star International Co., Ltd. (MSI). MSI, Gaming
 > Intelligence and Mystic Light are trademarks of their respective owners and are used here
 > only to describe compatibility. Use at your own risk; no warranty is provided.*
 
-Лёгкая альтернатива утилите Gaming Intelligence (GI) для игровых мониторов с
-USB-интерфейсом OSD. Написана на Rust + Slint (стиль Fluent / WinUI 3). Не использует
-закрытые DLL, не содержит Norton, телеметрии и OpenCV.
+Лёгкая альтернатива утилите Gaming Intelligence (GI). Рассчитана только на мониторы MSI,
+которыми можно управлять по USB (нужен кабель USB upstream от монитора к компьютеру).
+
+Написана на Rust + Slint (стиль Fluent / WinUI 3). Не использует закрытые DLL, не содержит
+Norton, телеметрии и OpenCV.
 
 Проверено на MPG321URX QD-OLED (USB HID `1462:3FA4`, прошивка 021).
 
-| | Gaming Intelligence | Monitor Control |
+| | Gaming Intelligence | Display Control Lite |
 |---|---|---|
 | Дистрибутив | 1,19 ГБ | ~9 МБ, один exe |
 | ОЗУ в покое | >100 МБ | ~15 МБ (private) |
@@ -45,7 +47,7 @@ tools/           генератор таблицы команд, проверк�
 cargo build --release
 ```
 
-Результат: `target\release\MonitorControl.exe` и `target\release\monctl.exe`.
+Результат: `target\release\DisplayControlLite.exe` и `target\release\monctl.exe`.
 
 > Перед запуском закройте GI полностью, включая его фоновые процессы. Если обе программы
 > работают одновременно, они перехватывают ответы монитора друг у друга. Тогда GI
@@ -58,7 +60,7 @@ cargo build --release
 фирменных маркетинговых названий. Если в языке нет строки, показывается английский текст.
 
 Чтобы добавить или поправить язык без пересборки, положите `xx.json` в папку `locales`
-рядом с exe или в `%APPDATA%\MonitorControl\locales`. Формат — плоский объект
+рядом с exe или в `%APPDATA%\DisplayControlLite\locales`. Формат — плоский объект
 `{"ключ": "текст"}`, имя языка задаётся в `"_name"`; список ключей есть в
 `locales/en.json`. После правки переводов запустите `python -I tools/check_locales.py`:
 он проверяет, что ключи совпадают с английскими, подстановки вроде `{n}` на месте и
@@ -98,9 +100,9 @@ Windows с высоким приоритетом и сценарием «нап�
 - Если ничего не выбрать за 50 секунд, ответ выбирается как в GI: обычное событие
   отменяется, принудительное обслуживание запускается.
 - Чтобы Windows показывала всплывающие баннеры, программа создаёт ярлык
-  `Monitor Control` в меню «Пуск» с AppUserModelID `MonitorControl.Desktop`.
+  `Display Control Lite` в меню «Пуск» с AppUserModelID `DisplayControlLite.Desktop`.
 - Проверить вид уведомления без монитора можно командой
-  `MonitorControl.exe --simulate-panel-protect 13`. В этом режиме программа вообще не
+  `DisplayControlLite.exe --simulate-panel-protect 13`. В этом режиме программа вообще не
   обращается к монитору.
 
 ## Подсветка
@@ -126,5 +128,9 @@ Windows с высоким приоритетом и сценарием «нап�
 - **Повторы схлопываются.** Если запросы приходят, пока монитор занят, отправляется только
   последнее значение. Так ведут себя и быстрые щелчки, и движение ползунка.
 - **Набор настроек определяется опросом.** При первом подключении программа опрашивает
-  монитор и сохраняет список доступных настроек в `%APPDATA%\MonitorControl\features.json`
+  монитор и сохраняет список доступных настроек в `%APPDATA%\DisplayControlLite\features.json`
   (отдельно для каждой модели и прошивки).
+
+Раньше программа называлась Monitor Control. При первом запуске под новым именем она
+сама переносит папку настроек из `%APPDATA%\MonitorControl`, запись автозапуска и ярлык
+в меню «Пуск».

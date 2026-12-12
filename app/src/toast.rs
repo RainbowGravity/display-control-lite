@@ -13,7 +13,7 @@ use windows::UI::Notifications::{
     ToastActivatedEventArgs, ToastNotification, ToastNotificationManager, ToastNotificationPriority, ToastNotifier,
 };
 
-pub const AUMID: &str = "MonitorControl.Desktop";
+pub const AUMID: &str = "DisplayControlLite.Desktop";
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
@@ -30,14 +30,14 @@ pub fn register(icon_png: &Path) {
             RegSetKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), wide(name).as_ptr(), REG_SZ, v.as_ptr().cast(), (v.len() * 2) as u32);
         }
     };
-    set("DisplayName", "Monitor Control");
+    set("DisplayName", "Display Control Lite");
     set("IconUri", &icon_png.display().to_string());
     unsafe { SetCurrentProcessExplicitAppUserModelID(wide(AUMID).as_ptr()) };
 }
 
 /// Banners need a Start-menu shortcut carrying the AppUserModelID (registry alone only
 /// lands toasts in the notification centre). Creates/updates
-/// `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Monitor Control.lnk`.
+/// `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Display Control Lite.lnk`.
 pub fn ensure_shortcut() -> windows::core::Result<()> {
     use std::mem::ManuallyDrop;
     use windows::core::{PCWSTR, PWSTR};
@@ -51,7 +51,7 @@ pub fn ensure_shortcut() -> windows::core::Result<()> {
 
     let Ok(exe) = std::env::current_exe() else { return Ok(()) };
     let Some(appdata) = std::env::var_os("APPDATA") else { return Ok(()) };
-    let lnk = std::path::PathBuf::from(appdata).join("Microsoft\\Windows\\Start Menu\\Programs\\Monitor Control.lnk");
+    let lnk = std::path::PathBuf::from(appdata).join("Microsoft\\Windows\\Start Menu\\Programs\\Display Control Lite.lnk");
     let lnk_w = wide(&lnk.display().to_string());
     let exe_w = wide(&exe.display().to_string());
     unsafe {
