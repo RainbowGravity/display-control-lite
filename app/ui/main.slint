@@ -76,15 +76,15 @@ component Icon inherits Text {
 // the monitor's on-screen counter: dark blue plate, thin frame, light digits
 component OsdPlate inherits Rectangle {
     in property <string> text;
-    in property <length> size: 16px;
+    in property <length> size: 11px;
     width: self.preferred-width;
     height: self.preferred-height;
     background: #1b2540;
     border-width: 1px;
     border-color: #55617a;
     HorizontalLayout {
-        padding-left: 7px;
-        padding-right: 7px;
+        padding-left: 5px;
+        padding-right: 5px;
         padding-top: 1px;
         padding-bottom: 1px;
         Text {
@@ -697,12 +697,31 @@ export component MainWindow inherits Window {
                     color: Theme.text-secondary;
                     overflow: elide;
                 }
+                // time left until the monitor asks for a panel refresh
+                if root.connected && root.height >= 640px && root.panel-text != "": HorizontalLayout {
+                    alignment: center;
+                    spacing: 6px;
+                    padding-top: 10px;
+                    padding-right: 12px;
+                    Icon {
+                        text: "\u{EA18}";
+                        font-size: 12px;
+                        color: Theme.text-secondary;
+                    }
+                    Text {
+                        text: root.panel-text;
+                        font-size: 12px;
+                        color: Theme.text-secondary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
                 // product shot; hidden when the window is too short for it and the nav items
                 if root.connected && root.height >= 640px: Rectangle {
-                    height: 142px;
+                    height: 136px;
                     Rectangle {
                         x: (parent.width - self.width) / 2 - 6px;
-                        y: 12px;
+                        y: 8px;
                         width: min(parent.width - 12px, 208px);
                         height: self.width * 1175 / 1998;
                         // the open screen of monitor.svg (viewBox 1998x1175), as fractions of the picture
@@ -726,26 +745,26 @@ export component MainWindow inherits Window {
                             fps := OsdPlate {
                                 visible: root.osd.fps;
                                 text: root.osd.fps-text;
-                                x: root.osd.fps-corner == 0 || root.osd.fps-corner == 2 ? 6px : scr.width - self.width - 6px;
-                                y: root.osd.fps-corner < 2 ? 6px : scr.height - 6px - timer.height - 5px - self.height;
+                                x: root.osd.fps-corner == 0 || root.osd.fps-corner == 2 ? 4px : scr.width - self.width - 4px;
+                                y: root.osd.fps-corner < 2 ? 4px : scr.height - 4px - timer.height - 3px - self.height;
                             }
                             timer := OsdPlate {
                                 visible: root.osd.timer;
                                 text: root.osd.timer-text;
-                                size: 18px;
-                                x: root.osd.timer-corner == 0 || root.osd.timer-corner == 2 ? 6px : scr.width - self.width - 6px;
-                                y: root.osd.timer-corner < 2 ? 6px + fps.height + 5px : scr.height - 6px - self.height;
+                                size: 12px;
+                                x: root.osd.timer-corner == 0 || root.osd.timer-corner == 2 ? 4px : scr.width - self.width - 4px;
+                                y: root.osd.timer-corner < 2 ? 4px + fps.height + 3px : scr.height - 4px - self.height;
                             }
                             OsdPlate {
                                 visible: root.osd.info && root.osd.info-text != "";
                                 text: root.osd.info-text;
-                                size: 13px;
-                                x: scr.width - self.width - 6px;
+                                size: 9px;
+                                x: scr.width - self.width - 4px;
                                 y: (scr.height - self.height) / 2;
                             }
                             if root.osd.cross: Rectangle {
-                                width: 44px;
-                                height: 44px;
+                                width: 30px;
+                                height: 30px;
                                 x: (scr.width - self.width) / 2;
                                 y: (scr.height - self.height) / 2;
                                 // dark rim first, so the mark reads on any wallpaper
@@ -756,7 +775,7 @@ export component MainWindow inherits Window {
                                     viewbox-height: 24;
                                     commands: root.osd.cross-stroke;
                                     stroke: #0000008c;
-                                    stroke-width: 4.2px;
+                                    stroke-width: 2.9px;
                                 }
                                 if root.osd.cross-fill != "": Path {
                                     width: 100%;
@@ -766,7 +785,7 @@ export component MainWindow inherits Window {
                                     commands: root.osd.cross-fill;
                                     fill: root.osd.cross-color;
                                     stroke: #0000008c;
-                                    stroke-width: 0.8px;
+                                    stroke-width: 0.6px;
                                 }
                                 if root.osd.cross-stroke != "": Path {
                                     width: 100%;
@@ -775,7 +794,7 @@ export component MainWindow inherits Window {
                                     viewbox-height: 24;
                                     commands: root.osd.cross-stroke;
                                     stroke: root.osd.cross-color;
-                                    stroke-width: 2px;
+                                    stroke-width: 1.4px;
                                 }
                             }
                         }
@@ -797,23 +816,6 @@ export component MainWindow inherits Window {
                         alignment: center;
                         spacing: 4px;
                         for c in row.chips: ChipView { chip: c; }
-                    }
-                    if root.panel-text != "": HorizontalLayout {
-                        alignment: center;
-                        spacing: 6px;
-                        padding-top: 2px;
-                        Icon {
-                            text: "\u{EA18}";
-                            font-size: 12px;
-                            color: Theme.text-secondary;
-                        }
-                        Text {
-                            text: root.panel-text;
-                            font-size: 12px;
-                            color: Theme.text-secondary;
-                            vertical-alignment: center;
-                            overflow: elide;
-                        }
                     }
                 }
             }
