@@ -1,4 +1,4 @@
-; Inno Setup 6 script for Display Control Lite.
+﻿; Inno Setup 6 script for Display Control Lite.
 ; Build with tools\build_installer.ps1 (it compiles the release exe and passes the version).
 ; Per-user install: no administrator rights needed, nothing outside the user profile.
 
