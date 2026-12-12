@@ -75,16 +75,13 @@ the version comes from `Cargo.toml`.
 
 ## Languages
 
-15 languages are built in. All translations were made for this project; no strings are taken
-from GI. Features are named by what they do ("screen magnifier", "shadow boost", "RGB
-lighting") rather than by marketing names. If a language lacks a string, the English text is
-shown.
+15 languages are built in.
 
 To add or fix a language without rebuilding, put `xx.json` into a `locales` folder next to the
 exe or into `%APPDATA%\DisplayControlLite\locales`. The format is a flat
 `{"key": "text"}` object; the language name goes in `"_name"`, and `locales/en.json` lists all
 keys. After editing translations run `python -I tools/check_locales.py`: it checks that the
-keys match English, placeholders such as `{n}` are intact, and no brand names slipped in.
+keys match English and placeholders such as `{n}` are intact.
 
 ## Sidebar
 
