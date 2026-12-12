@@ -784,21 +784,21 @@ export component MainWindow inherits Window {
                                 image-fit: cover;
                                 image-rendering: smooth;
                             }
-                            // refresh rate sits in the first slot of its corner, the timer always in
-                            // the second (as on the monitor), so the timer doesn't move when the
-                            // refresh rate is switched off
+                            // as on the monitor: the refresh rate takes the slot at the screen edge, the
+                            // timer the next one inwards (below it at the top, above it at the bottom),
+                            // and the timer keeps its slot when the refresh rate is switched off
                             fps := OsdPlate {
                                 visible: root.osd.fps;
                                 text: root.osd.fps-text;
                                 x: root.osd.fps-corner == 0 || root.osd.fps-corner == 2 ? 4px : scr.width - self.width - 4px;
-                                y: root.osd.fps-corner < 2 ? 4px : scr.height - 4px - timer.height - 3px - self.height;
+                                y: root.osd.fps-corner < 2 ? 4px : scr.height - 4px - self.height;
                             }
                             timer := OsdPlate {
                                 visible: root.osd.timer;
                                 text: root.osd.timer-text;
                                 size: 12px;
                                 x: root.osd.timer-corner == 0 || root.osd.timer-corner == 2 ? 4px : scr.width - self.width - 4px;
-                                y: root.osd.timer-corner < 2 ? 4px + fps.height + 3px : scr.height - 4px - self.height;
+                                y: root.osd.timer-corner < 2 ? 4px + fps.height + 3px : scr.height - 4px - fps.height - 3px - self.height;
                             }
                             OsdPlate {
                                 visible: root.osd.info && root.osd.info-text != "";
