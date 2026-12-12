@@ -51,6 +51,11 @@ export struct OsdPreview {
     cross-stroke: string,
     cross-fill: string,
     cross-color: color,
+    // settings rows that edit them (-1: none)
+    fps-target: int,
+    timer-target: int,
+    info-target: int,
+    cross-target: int,
 }
 
 global Theme {
@@ -79,11 +84,13 @@ component Icon inherits Text {
 component OsdPlate inherits Rectangle {
     in property <string> text;
     in property <length> size: 11px;
+    in property <int> target: -1;
+    callback clicked();
     width: self.preferred-width;
     height: self.preferred-height;
-    background: #1b2540;
+    background: ta.pressed ? #2a3658 : #1b2540;
     border-width: 1px;
-    border-color: #55617a;
+    border-color: ta.has-hover ? #a9b6d0 : #55617a;
     HorizontalLayout {
         padding-left: 5px;
         padding-right: 5px;
@@ -97,6 +104,11 @@ component OsdPlate inherits Rectangle {
             font-weight: 700;
             horizontal-alignment: center;
         }
+    }
+    ta := TouchArea {
+        enabled: root.visible && root.target >= 0;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
     }
 }
 
@@ -790,12 +802,16 @@ export component MainWindow inherits Window {
                             fps := OsdPlate {
                                 visible: root.osd.fps;
                                 text: root.osd.fps-text;
+                                target: root.osd.fps-target;
+                                clicked => { root.go-to-setting(self.target); }
                                 x: root.osd.fps-corner == 0 || root.osd.fps-corner == 2 ? 4px : scr.width - self.width - 4px;
                                 y: root.osd.fps-corner < 2 ? 4px : scr.height - 4px - self.height;
                             }
                             timer := OsdPlate {
                                 visible: root.osd.timer;
                                 text: root.osd.timer-text;
+                                target: root.osd.timer-target;
+                                clicked => { root.go-to-setting(self.target); }
                                 size: 12px;
                                 x: root.osd.timer-corner == 0 || root.osd.timer-corner == 2 ? 4px : scr.width - self.width - 4px;
                                 y: root.osd.timer-corner < 2 ? 4px + fps.height + 3px : scr.height - 4px - fps.height - 3px - self.height;
@@ -803,6 +819,8 @@ export component MainWindow inherits Window {
                             OsdPlate {
                                 visible: root.osd.info && root.osd.info-text != "";
                                 text: root.osd.info-text;
+                                target: root.osd.info-target;
+                                clicked => { root.go-to-setting(self.target); }
                                 size: 9px;
                                 x: scr.width - self.width - 4px;
                                 y: (scr.height - self.height) / 2;
@@ -840,6 +858,11 @@ export component MainWindow inherits Window {
                                     commands: root.osd.cross-stroke;
                                     stroke: root.osd.cross-color;
                                     stroke-width: 1.4px;
+                                }
+                                TouchArea {
+                                    enabled: root.osd.cross-target >= 0;
+                                    mouse-cursor: pointer;
+                                    clicked => { root.go-to-setting(root.osd.cross-target); }
                                 }
                             }
                         }

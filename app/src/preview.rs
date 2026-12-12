@@ -66,6 +66,12 @@ pub fn osd(st: &State) -> OsdPreview {
     let hz = get(st, Cmd::RefreshRateHz).filter(|&h| h > 0);
     let mut p = OsdPreview::default();
 
+    // each overlay opens the switch that turns it on
+    p.fps_target = target(st, Cmd::FPSCounter);
+    p.timer_target = target(st, Cmd::GameTimer);
+    p.info_target = target(st, Cmd::Information);
+    p.cross_target = target(st, Cmd::Crosshair);
+
     p.fps = on(Cmd::FPSCounter);
     p.fps_corner = get(st, Cmd::FPSCounterLoc).unwrap_or(0) as i32;
     p.fps_text = hz.map_or("--".to_string(), |h| h.to_string()).into();
