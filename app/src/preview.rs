@@ -167,7 +167,7 @@ pub fn chips(st: &State) -> ModelRc<ChipRow> {
             Some(2) => Some("EOTFBoost"),
             _ => None,
         };
-        push("\u{E9A9}", mode.map_or("HDR".to_string(), |k| format!("HDR · {}", st.i18n.t(k))), Cmd::DisplayHDR);
+        push("hdr", mode.map_or("HDR".to_string(), |k| format!("HDR · {}", st.i18n.t(k))), Cmd::DisplayHDR);
     }
     // levels are listed only when they are not zero
     for (cmd, icon) in [(Cmd::Brightness, "\u{E706}"), (Cmd::Contrast, "\u{E793}"), (Cmd::Sharpness, "\u{E8B3}")] {

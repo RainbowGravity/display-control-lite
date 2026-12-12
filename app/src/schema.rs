@@ -171,7 +171,7 @@ pub fn pages() -> Vec<Page> {
                 .desc("mode.picture.desc")
                 .write(write_mode)
                 .r(),
-                row(Cmd::DisplayHDR, "DisplayHDR", "\u{E9A9}", choice(&[(0, "TrueBlack400"), (1, "Peak1000Nits"), (2, "EOTFBoost")]))
+                row(Cmd::DisplayHDR, "DisplayHDR", "hdr", choice(&[(0, "TrueBlack400"), (1, "Peak1000Nits"), (2, "EOTFBoost")]))
                     .desc("DisplayHDR.desc")
                     .when(|v| get(v, Cmd::PIPPBPOff) == 0)
                     .r(),

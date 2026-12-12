@@ -76,13 +76,14 @@ global Theme {
 }
 
 // a glyph of the icon font, or one of our own drawings named by a word
-// ("landscape": the picture mode, a framed picture of a hill under the sun)
+// ("landscape": the picture mode, a framed picture of a hill under the sun;
+// "hdr": the letters HDR in a rounded frame, as Windows draws it)
 component Icon {
     in property <string> text;
     in property <length> font-size: 16px;
     in property <brush> color: Theme.text;
-    property <bool> drawn: root.text == "landscape";
-    preferred-width: root.drawn ? root.font-size : glyph.preferred-width;
+    property <bool> drawn: root.text == "landscape" || root.text == "hdr";
+    preferred-width: root.text == "hdr" ? root.font-size * 1.18 : root.drawn ? root.font-size : glyph.preferred-width;
     preferred-height: glyph.preferred-height;
     min-width: self.preferred-width;
     min-height: self.preferred-height;
@@ -96,7 +97,23 @@ component Icon {
         vertical-alignment: center;
         horizontal-alignment: center;
     }
-    if root.drawn: Path {
+    if root.text == "hdr": Rectangle {
+        width: root.font-size * 1.18;
+        height: root.font-size * 0.74;
+        border-width: root.font-size / 11;
+        border-radius: root.font-size / 5;
+        border-color: root.color;
+        Text {
+            text: "HDR";
+            color: root.color;
+            font-family: "Segoe UI";
+            font-size: root.font-size * 0.41;
+            font-weight: 800;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+    if root.text == "landscape": Path {
         width: root.font-size;
         height: root.font-size;
         x: (parent.width - self.width) / 2;
