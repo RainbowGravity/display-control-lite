@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+![Главное окно Display Control Lite](docs/images/main-window.png)
+
 > [!IMPORTANT]
 > **Display Control Lite — независимый неофициальный проект.** Он не связан с компанией
 > Micro-Star International Co., Ltd. (MSI), не одобрен ею и ею не поддерживается.

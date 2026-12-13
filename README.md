@@ -2,6 +2,8 @@
 
 [Русская версия](README.ru.md)
 
+![Display Control Lite main window](docs/images/main-window.png)
+
 > [!IMPORTANT]
 > **Display Control Lite is an independent, unofficial project.** It is not affiliated with,
 > endorsed by, or supported by Micro-Star International Co., Ltd. (MSI). MSI is not responsible
