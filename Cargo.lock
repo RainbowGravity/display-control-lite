@@ -805,7 +805,7 @@ dependencies = [
 
 [[package]]
 name = "display-control-lite"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "embed-resource",
  "mc-hid",
@@ -2344,7 +2344,7 @@ dependencies = [
 
 [[package]]
 name = "mc-hid"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hidapi",
  "thiserror 2.0.21",
@@ -2402,7 +2402,7 @@ dependencies = [
 
 [[package]]
 name = "monctl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "mc-hid",
