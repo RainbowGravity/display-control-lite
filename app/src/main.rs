@@ -894,9 +894,14 @@ fn main() -> Result<(), slint::PlatformError> {
     TRAY.with(|t| *t.borrow_mut() = tray);
     if let Some(code) = simulate_pp {
         st.borrow_mut().simulate = true;
-        if let Some(ev) = PanelProtectEvent::from_code(code) {
-            show_panel_prompt(&ui, &mut st.borrow_mut(), ev);
-        }
+        on_event(&ui, Event::PanelProtect(code));
+        // like the monitor: the code is reported once, the next poll reads 0
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_secs(1), move || {
+            if let Some(ui) = weak.upgrade() {
+                on_event(&ui, Event::PanelProtect(0));
+            }
+        });
     }
     if !start_hidden || TRAY.with(|t| t.borrow().is_none()) {
         ui.show()?;
@@ -930,6 +935,15 @@ fn run_action(ui: &MainWindow, action: actions::Action) {
     if s.recording.is_none() {
         let _ = s.tx.send(Request::Action(action));
     }
+}
+
+/// The prompt to put up after the monitor reported `code`, if anything has to change.
+///
+/// Code 0 means "nothing new", not "withdrawn": the monitor reports a prompt and may read 0 on
+/// the very next poll while it still waits for the answer. An open prompt therefore stays until
+/// it is answered, times out or the monitor disconnects (GI ignores 0 as well).
+fn prompt_to_show(open: Option<PanelProtectEvent>, code: u32) -> Option<PanelProtectEvent> {
+    PanelProtectEvent::from_code(code).filter(|&ev| open != Some(ev))
 }
 
 /// GI's panel-protect popup, as a Windows reminder toast.
@@ -1081,12 +1095,12 @@ fn on_event(ui: &MainWindow, ev: Event) {
             refresh_values(ui, &s);
         }
         Event::PanelProtect(code) => {
-            if s.simulate {
-                return;
-            }
-            let ev = PanelProtectEvent::from_code(code);
             // the monitor asks for the short refresh: its counter has run out
-            if matches!(ev, Some(PanelProtectEvent::ShortTime | PanelProtectEvent::ForcedShortTime | PanelProtectEvent::ShortTimeWithLater)) {
+            let short_due = matches!(
+                PanelProtectEvent::from_code(code),
+                Some(PanelProtectEvent::ShortTime | PanelProtectEvent::ForcedShortTime | PanelProtectEvent::ShortTimeWithLater)
+            );
+            if short_due && !s.simulate {
                 let due = preview::panel_interval_secs(&s);
                 if s.cfg.panel_use_secs < due {
                     s.cfg.panel_use_secs = due;
@@ -1094,10 +1108,8 @@ fn on_event(ui: &MainWindow, ev: Event) {
                     refresh_preview(ui, &s);
                 }
             }
-            match ev {
-                Some(ev) if s.panel_prompt != Some(ev) => show_panel_prompt(ui, &mut s, ev),
-                Some(_) => {}
-                None => clear_panel_prompt(&mut s),
+            if let Some(ev) = prompt_to_show(s.panel_prompt, code) {
+                show_panel_prompt(ui, &mut s, ev);
             }
         }
         Event::LedEffect(e) => {
@@ -1121,5 +1133,24 @@ fn on_event(ui: &MainWindow, ev: Event) {
         Event::WriteFailed(cmd) => {
             ui.set_status_text(format!("{}: {}", s.i18n.t("app.write_failed"), cmd.spec().name).into());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prompt_survives_the_monitor_going_back_to_zero() {
+        let open = prompt_to_show(None, 13);
+        assert_eq!(open, Some(PanelProtectEvent::ShortTimeWithLater));
+        // following polls: nothing new, and the same code again
+        assert_eq!(prompt_to_show(open, 0), None);
+        assert_eq!(prompt_to_show(open, 13), None);
+        // a different request replaces the open one
+        assert_eq!(prompt_to_show(open, 3), Some(PanelProtectEvent::ForcedShortTime));
+        // unknown and GI-internal codes don't open anything
+        assert_eq!(prompt_to_show(None, 0), None);
+        assert_eq!(prompt_to_show(None, 11), None);
     }
 }

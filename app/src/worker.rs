@@ -34,7 +34,7 @@ pub enum Event {
     /// A written value could not be read back at all: the UI stops waiting for it.
     Unconfirmed(Cmd),
     MacroKey,
-    /// Panel-protect prompt code changed (0 = none).
+    /// Panel-protect code changed (0 = nothing new; it does not withdraw an earlier prompt).
     PanelProtect(u32),
     /// RGB lighting effect currently running on the LED controller.
     LedEffect(u8),

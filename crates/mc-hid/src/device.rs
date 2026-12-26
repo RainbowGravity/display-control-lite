@@ -200,7 +200,8 @@ impl Monitor {
     }
 
     /// OLED panel protect: pending panel-protect prompt raised by the scaler (`6800;30` → `6b00;3000N`).
-    /// 0 = none; other values are GI's `OLEDCareEventType` (see [`PanelProtectEvent`]).
+    /// 0 = nothing new; other values are GI's `OLEDCareEventType` (see [`PanelProtectEvent`]).
+    /// A code may be reported only once, so a later 0 doesn't mean the prompt was withdrawn.
     pub fn panel_protect_event(&self) -> Result<u32> {
         let reply = self.raw_with(b"6800;30\r", 1, Duration::from_millis(200))?;
         match reply.get(9) {
